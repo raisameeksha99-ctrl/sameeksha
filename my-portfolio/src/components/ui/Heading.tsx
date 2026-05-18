@@ -3,12 +3,12 @@ import { cn } from '@/lib/utils'
 import type { HeadingProps, HeadingLevel, HeadingSize } from '@/types'
 
 const sizeStyles: Record<HeadingSize, string> = {
-  display: 'text-[clamp(2.75rem,6vw,5.5rem)] tracking-[-0.04em] leading-[1.05]',
-  xl: 'text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.03em] leading-[1.1]',
-  lg: 'text-[clamp(1.75rem,3vw,2.75rem)] tracking-[-0.025em] leading-[1.15]',
-  md: 'text-[clamp(1.375rem,2.5vw,2rem)] tracking-[-0.02em] leading-[1.2]',
-  sm: 'text-[clamp(1.125rem,2vw,1.5rem)] tracking-[-0.01em] leading-[1.3]',
-  xs: 'text-base tracking-[-0.005em] leading-[1.4]',
+  display: 'text-[clamp(2.25rem,5vw,3rem)] tracking-[-0.04em] leading-[1.1]',
+  xl: 'text-[clamp(1.75rem,4vw,2.25rem)] tracking-[-0.03em] leading-[1.2]',
+  lg: 'text-[clamp(1.5rem,3vw,1.875rem)] tracking-[-0.025em] leading-[1.2]',
+  md: 'text-[clamp(1.25rem,2.5vw,1.5rem)] tracking-[-0.02em] leading-[1.3]',
+  sm: 'text-[clamp(1.125rem,2vw,1.25rem)] tracking-[-0.01em] leading-[1.4]',
+  xs: 'text-base tracking-[-0.005em] leading-[1.5]',
 }
 
 const defaultSizeForTag: Record<HeadingLevel, HeadingSize> = {

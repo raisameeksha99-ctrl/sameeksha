@@ -17,10 +17,17 @@ export default function ProjectPage() {
   useEffect(() => {
     async function loadProject() {
       if (!slug) return
+      console.log('Loading project for slug:', slug)
       setLoading(true)
-      const data = await getCaseStudyBySlug(slug)
-      setProject(data)
-      setLoading(false)
+      try {
+        const data = await getCaseStudyBySlug(slug)
+        console.log('Project data loaded:', data)
+        setProject(data)
+      } catch (error) {
+        console.error('Failed to load project:', error)
+      } finally {
+        setLoading(false)
+      }
     }
     loadProject()
   }, [slug])
@@ -33,7 +40,8 @@ export default function ProjectPage() {
     )
   }
 
-  if (!project) {
+  if (!project || !project.default) {
+    console.warn('Project not found or invalid:', slug)
     return (
       <Container className="min-h-screen flex flex-col items-center justify-center">
         <Heading as="h1">Project not found</Heading>
@@ -44,15 +52,28 @@ export default function ProjectPage() {
     )
   }
 
-  const { default: Content, frontmatter } = project
-
-  return (
-    <MDXProvider components={MDXComponents}>
-      <CaseStudyLayout metadata={frontmatter}>
-        <Suspense fallback={<div>Loading content...</div>}>
-          <Content />
-        </Suspense>
-      </CaseStudyLayout>
-    </MDXProvider>
-  )
+  try {
+    const { default: Content, frontmatter } = project
+    
+    return (
+      <MDXProvider components={MDXComponents}>
+        <CaseStudyLayout metadata={frontmatter}>
+          <Suspense fallback={<div>Loading content...</div>}>
+            <Content />
+          </Suspense>
+        </CaseStudyLayout>
+      </MDXProvider>
+    )
+  } catch (error) {
+    console.error('Render error in ProjectPage:', error)
+    return (
+      <Container className="min-h-screen flex flex-col items-center justify-center">
+        <Heading as="h2">Something went wrong rendering this project.</Heading>
+        <Text className="mt-4">Please check the console for details.</Text>
+        <Button className="mt-6" onClick={() => navigate('/')}>
+          Back to Home
+        </Button>
+      </Container>
+    )
+  }
 }

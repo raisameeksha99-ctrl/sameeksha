@@ -1,5 +1,9 @@
 import React from 'react'
+import { motion } from 'framer-motion'
 import { Heading, Text } from '@/components'
+import { staggerContainer, defaultViewport } from '@/lib/animations'
+import { cn } from '@/lib/utils'
+import * as Blocks from './Blocks'
 
 export const MDXComponents = {
   h1: (props: any) => <Heading as="h1" size="xl" className="mt-12 mb-6" {...props} />,
@@ -21,17 +25,45 @@ export const MDXComponents = {
       {props.alt && <p className="text-center text-sm mt-4 opacity-50 italic">{props.alt}</p>}
     </div>
   ),
-  // Section Wrapper for case study parts
-  Section: ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <section className="py-12 first:pt-0">
-      <Heading as="h2" size="lg" className="mb-8">{title}</Heading>
+  
+  // Layout Components
+  Section: ({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) => (
+    <motion.section 
+      initial="hidden"
+      whileInView="visible"
+      viewport={defaultViewport}
+      variants={staggerContainer}
+      className={cn(className ? className : "py-16 first:pt-0")}
+    >
+      <Heading as="h2" size="lg" className="mb-12">{title}</Heading>
       {children}
-    </section>
+    </motion.section>
   ),
-  // Grid for images or cards within MDX
-  Grid: ({ children, cols = 2 }: { children: React.ReactNode; cols?: number }) => (
-    <div className={`grid grid-cols-1 md:grid-cols-${cols} gap-6 my-12`}>
-      {children}
-    </div>
-  )
+  Grid: ({ children, cols = 2, gap = 6 }: { children: React.ReactNode; cols?: number; gap?: number }) => {
+    const colClasses: Record<number, string> = {
+      1: 'md:grid-cols-1',
+      2: 'md:grid-cols-2',
+      3: 'md:grid-cols-3',
+      4: 'md:grid-cols-4'
+    }
+    const gapClasses: Record<number, string> = {
+      4: 'gap-4',
+      6: 'gap-6',
+      8: 'gap-8',
+      12: 'gap-12',
+      16: 'gap-16'
+    }
+    return (
+      <div className={cn(
+        'grid grid-cols-1 my-12',
+        colClasses[cols] || 'md:grid-cols-2',
+        gapClasses[gap] || 'gap-6'
+      )}>
+        {children}
+      </div>
+    )
+  },
+  
+  // Custom Research Blocks
+  ...Blocks
 }

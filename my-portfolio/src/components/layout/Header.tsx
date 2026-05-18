@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Link, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useScrollY } from '@/hooks'
 import { SITE, NAV_LINKS } from '@/constants'
-import { Container } from '@/components'
+import { Container, Magnetic } from '@/components'
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const scrollY = useScrollY()
   const isScrolled = scrollY > 20
+  const location = useLocation()
+  const isHomePage = location.pathname === '/'
 
   return (
     <header
@@ -23,36 +26,42 @@ export function Header() {
       <Container>
         <nav className="flex items-center justify-between">
           {/* Logo */}
-          <a
-            href="#"
-            className="font-display font-bold text-lg tracking-tight text-[var(--fg)] hover:text-[var(--color-brand-500)] transition-colors"
-          >
-            {SITE.name}
-            <span className="text-[var(--color-brand-500)]">.</span>
-          </a>
+          <Magnetic range={30} strength={0.15}>
+            <Link
+              to="/"
+              className="font-display font-bold text-lg tracking-tight text-[var(--fg)] hover:text-[var(--color-brand-500)] transition-colors block py-1"
+            >
+              {SITE.name}
+              <span className="text-[var(--color-brand-500)]">.</span>
+            </Link>
+          </Magnetic>
 
           {/* Desktop nav */}
-          <ul className="hidden md:flex items-center gap-8">
+          <ul className="hidden md:flex items-center gap-6">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors relative group"
-                >
-                  {link.label}
-                  <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-[var(--color-brand-500)] transition-all duration-300 group-hover:w-full" />
-                </a>
+                <Magnetic range={35} strength={0.2}>
+                  <Link
+                    to={isHomePage ? link.href : `/${link.href}`}
+                    className="text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors relative group block py-2 px-1"
+                  >
+                    {link.label}
+                    <span className="absolute bottom-1 left-1 w-0 h-px bg-[var(--color-brand-500)] transition-all duration-300 group-hover:w-[calc(100%-8px)]" />
+                  </Link>
+                </Magnetic>
               </li>
             ))}
           </ul>
 
           {/* CTA */}
-          <a
-            href="#contact"
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] bg-[var(--color-brand-500)] text-white hover:bg-[var(--color-brand-600)] transition-all duration-200 hover:-translate-y-px"
-          >
-            Let&apos;s talk
-          </a>
+          <Magnetic range={50} strength={0.25} className="hidden md:block">
+            <Link
+              to={isHomePage ? '#contact' : '/#contact'}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] bg-[var(--color-brand-500)] text-white hover:bg-[var(--color-brand-600)] transition-all duration-200"
+            >
+              Let&apos;s talk
+            </Link>
+          </Magnetic>
 
           {/* Mobile toggle */}
           <button
@@ -79,23 +88,23 @@ export function Header() {
               <ul className="flex flex-col py-4 gap-1">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <a
-                      href={link.href}
+                    <Link
+                      to={isHomePage ? link.href : `/${link.href}`}
                       onClick={() => setMobileOpen(false)}
                       className="block px-3 py-2.5 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)] rounded-[var(--radius-md)] transition-colors"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
                 <li className="pt-2">
-                  <a
-                    href="#contact"
+                  <Link
+                    to={isHomePage ? '#contact' : '/#contact'}
                     onClick={() => setMobileOpen(false)}
                     className="block w-full text-center px-4 py-2.5 text-sm font-medium rounded-[var(--radius-md)] bg-[var(--color-brand-500)] text-white"
                   >
                     Let&apos;s talk
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </Container>
