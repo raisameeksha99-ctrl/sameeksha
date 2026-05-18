@@ -1,31 +1,34 @@
+import { Link, useLocation } from 'react-router-dom'
 import { SITE, SOCIAL_LINKS, NAV_LINKS } from '@/constants'
 import { Container } from '@/components'
 
 export function Footer() {
   const year = new Date().getFullYear()
+  const location = useLocation()
+  const isHomePage = location.pathname === '/'
 
   return (
     <footer className="border-t border-[var(--border)] py-12 bg-[var(--bg-subtle)]">
       <Container>
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Brand */}
-          <div className="flex flex-col items-center md:items-start gap-1">
-            <span className="font-display font-bold text-base text-[var(--fg)]">
+          <Link to="/" className="flex flex-col items-center md:items-start gap-1 group">
+            <span className="font-display font-bold text-base text-[var(--fg)] group-hover:text-[var(--color-brand-500)] transition-colors">
               {SITE.name}<span className="text-[var(--color-brand-500)]">.</span>
             </span>
             <span className="text-xs text-[var(--fg-subtle)]">{SITE.role}</span>
-          </div>
+          </Link>
 
           {/* Nav */}
           <ul className="flex items-center gap-6">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
+                <Link
+                  to={isHomePage ? link.href : `/${link.href}`}
                   className="text-xs text-[var(--fg-subtle)] hover:text-[var(--fg)] transition-colors"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
