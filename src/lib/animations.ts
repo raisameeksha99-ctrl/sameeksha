@@ -59,5 +59,5 @@ export const scaleIn: Variants = {
 
 export const defaultViewport = {
   once: true,
-  margin: '-15%',
+  margin: '-5%',
 } as const

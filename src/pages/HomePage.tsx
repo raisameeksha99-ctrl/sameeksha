@@ -110,7 +110,7 @@ export default function HomePage() {
                           title="View Project"
                           href={`/projects/${project.slug}`}
                         >
-                          <div className="flex flex-col w-full min-h-[450px] bg-[var(--bg)] rounded-[var(--radius-xl)] overflow-hidden border border-[var(--border)] group/card">
+                          <div className="flex flex-col w-full min-h-[380px] sm:min-h-[450px] bg-[var(--bg)] rounded-[var(--radius-xl)] overflow-hidden border border-[var(--border)] group/card">
                             {/* Thumbnail */}
                             <div className="aspect-[16/10] overflow-hidden bg-[var(--bg-muted)] relative">
                               {project.thumbnail ? (
@@ -145,7 +145,7 @@ export default function HomePage() {
                 [1, 2].map((i) => (
                   <motion.div key={i} variants={fadeUp} className="w-full">
                     <PinContainer title={`Project ${i}`}>
-                      <div className="flex flex-col w-full min-h-[450px] bg-[var(--bg)] rounded-[var(--radius-xl)] overflow-hidden border border-[var(--border)]">
+                      <div className="flex flex-col w-full min-h-[380px] sm:min-h-[450px] bg-[var(--bg)] rounded-[var(--radius-xl)] overflow-hidden border border-[var(--border)]">
                         <div className="aspect-[16/10] bg-[var(--bg-muted)] flex items-center justify-center">
                           <Text variant="subtle">Coming Soon</Text>
                         </div>

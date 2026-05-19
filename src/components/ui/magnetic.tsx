@@ -70,9 +70,9 @@ export function Magnetic({
     y.set(0)
   }
 
-  // If magnetic is disabled or device is mobile, render standard element
+  // If magnetic is disabled or device is mobile, render standard element preserving className
   if (!enabled || isMobile) {
-    return children
+    return className ? <div className={className}>{children}</div> : children
   }
 
   return (

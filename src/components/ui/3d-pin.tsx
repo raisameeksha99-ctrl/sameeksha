@@ -19,11 +19,25 @@ export const PinContainer = ({
 }) => {
   const navigate = useNavigate();
   const [transform, setTransform] = useState("rotateX(0deg)");
+  const [isMobile, setIsMobile] = useState(true);
+
+  React.useEffect(() => {
+    const checkDevice = () => {
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
+      const isLowPerf = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setIsMobile(isTouch || isLowPerf);
+    };
+    checkDevice();
+    window.addEventListener('resize', checkDevice);
+    return () => window.removeEventListener('resize', checkDevice);
+  }, []);
 
   const onMouseEnter = () => {
+    if (isMobile) return;
     setTransform("rotateX(15deg) scale(1.02)");
   };
   const onMouseLeave = () => {
+    if (isMobile) return;
     setTransform("rotateX(0deg) scale(1)");
   };
 
@@ -50,31 +64,34 @@ export const PinContainer = ({
     >
       <div
         style={{
-          perspective: "1000px",
-          transformStyle: "preserve-3d",
+          perspective: isMobile ? undefined : "1000px",
+          transformStyle: isMobile ? undefined : "preserve-3d",
         }}
         className="relative w-full h-full"
       >
         <div
           style={{
-            transform: transform,
-            transformStyle: "preserve-3d",
+            transform: isMobile ? undefined : transform,
+            transformStyle: isMobile ? undefined : "preserve-3d",
           }}
           className="relative w-full h-full transition-transform duration-500"
         >
           <div className={cn("relative z-50 w-full h-full", className)}>{children}</div>
         </div>
       </div>
-      <PinPerspective title={title} />
+      <PinPerspective title={title} isMobile={isMobile} />
     </div>
   );
 };
 
 export const PinPerspective = ({
   title,
+  isMobile,
 }: {
   title?: string;
+  isMobile?: boolean;
 }) => {
+  if (isMobile) return null;
   return (
     <motion.div className="pointer-events-none w-full h-full absolute inset-0 flex items-center justify-center opacity-0 group-hover/pin:opacity-100 z-[60] transition duration-500">
       <div className="w-full h-full -mt-7 flex-none relative">
