@@ -49,7 +49,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({ children, meta
 
               <motion.div 
                 variants={fadeUp}
-                className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-8 py-8 border-t border-[var(--border)]"
+                className="mt-8 sm:mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 py-6 sm:py-8 border-t border-[var(--border)]"
               >
                 <div>
                   <Text variant="subtle" size="xs" className="uppercase tracking-widest font-semibold mb-2">Role</Text>
@@ -73,7 +73,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({ children, meta
         </header>
 
         {/* Content */}
-        <Container className="mt-16">
+        <Container className="mt-8 sm:mt-16">
           <div className="max-w-4xl mx-auto prose prose-invert prose-brand">
             {children}
           </div>

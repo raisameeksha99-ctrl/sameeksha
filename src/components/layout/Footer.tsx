@@ -20,7 +20,7 @@ export function Footer() {
           </Link>
 
           {/* Nav */}
-          <ul className="flex items-center gap-6">
+          <ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
@@ -34,7 +34,7 @@ export function Footer() {
           </ul>
 
           {/* Social */}
-          <ul className="flex items-center gap-4">
+          <ul className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2">
             {SOCIAL_LINKS.map((link) => (
               <li key={link.href}>
                 <a

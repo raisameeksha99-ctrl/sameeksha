@@ -84,7 +84,7 @@ export function Header() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-            className="md:hidden overflow-hidden bg-[var(--bg)] border-t border-b border-[var(--border)] shadow-xl"
+            className="md:hidden max-h-[calc(100vh-80px)] overflow-y-auto bg-[var(--bg)] border-t border-b border-[var(--border)] shadow-xl"
           >
             <Container>
               <ul className="flex flex-col py-4 gap-1">

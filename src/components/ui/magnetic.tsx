@@ -70,10 +70,7 @@ export function Magnetic({
     y.set(0)
   }
 
-  // If magnetic is disabled or device is mobile, render standard element preserving className
-  if (!enabled || isMobile) {
-    return className ? <div className={className}>{children}</div> : children
-  }
+  const isActive = enabled && !isMobile
 
   return (
     <motion.div
@@ -81,11 +78,11 @@ export function Magnetic({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
-        x: springX,
-        y: springY,
+        x: isActive ? springX : 0,
+        y: isActive ? springY : 0,
       }}
       animate={{
-        scale: isHovered ? 1.02 : 1,
+        scale: isActive && isHovered ? 1.02 : 1,
       }}
       transition={{
         type: 'spring',

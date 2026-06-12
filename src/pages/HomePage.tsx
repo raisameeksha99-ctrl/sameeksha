@@ -25,7 +25,7 @@ export default function HomePage() {
       {/* ── Hero ─────────────────────────────── */}
       <section
         id="hero"
-        className="relative"
+        className="relative overflow-hidden"
       >
         <AuroraBackground className="min-h-[calc(100vh-72px)] pt-20 pb-32">
           {/* Gradient orbs — ambient background */}
@@ -67,14 +67,14 @@ export default function HomePage() {
                 </Text>
               </motion.div>
 
-              <motion.div variants={fadeUp} className="mt-10 flex items-center gap-4 flex-wrap">
-                <Magnetic range={60} strength={0.3}>
-                  <Button size="lg" asChild>
+               <motion.div variants={fadeUp} className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+                <Magnetic range={60} strength={0.3} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto" asChild>
                     <Link to="#work">View my work</Link>
                   </Button>
                 </Magnetic>
-                <Magnetic range={60} strength={0.3}>
-                  <Button size="lg" variant="secondary" asChild>
+                <Magnetic range={60} strength={0.3} className="w-full sm:w-auto">
+                  <Button size="lg" variant="secondary" className="w-full sm:w-auto" asChild>
                     <Link to="#about">About me</Link>
                   </Button>
                 </Magnetic>
@@ -100,7 +100,7 @@ export default function HomePage() {
               </Text>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 py-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 py-8 md:py-12">
               {projects.length > 0 ? (
                 projects.map((project) => (
                   <motion.div key={project.slug} variants={fadeUp} className="w-full">
@@ -172,7 +172,7 @@ export default function HomePage() {
             initial="hidden"
             whileInView="visible"
             viewport={defaultViewport}
-            className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center"
+            className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-center"
           >
             <motion.div variants={fadeUp}>
               <Heading as="h2">About me</Heading>

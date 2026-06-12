@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
 import * as Blocks from './Blocks'
 
 export const MDXComponents = {
-  h1: (props: any) => <Heading as="h1" size="xl" className="mt-12 mb-6" {...props} />,
-  h2: (props: any) => <Heading as="h2" size="lg" className="mt-16 mb-6 pb-2 border-b border-[var(--border)]" {...props} />,
-  h3: (props: any) => <Heading as="h3" size="md" className="mt-8 mb-4" {...props} />,
+  h1: (props: any) => <Heading as="h1" size="xl" className="mt-8 mb-4 sm:mt-12 sm:mb-6" {...props} />,
+  h2: (props: any) => <Heading as="h2" size="lg" className="mt-10 mb-4 sm:mt-16 sm:mb-6 pb-2 border-b border-[var(--border)]" {...props} />,
+  h3: (props: any) => <Heading as="h3" size="md" className="mt-6 mb-3 sm:mt-8 sm:mb-4" {...props} />,
   p: (props: any) => <Text className="mb-6 leading-relaxed opacity-90" {...props} />,
   ul: (props: any) => <ul className="list-disc list-inside mb-6 space-y-2 opacity-90" {...props} />,
   ol: (props: any) => <ol className="list-decimal list-inside mb-6 space-y-2 opacity-90" {...props} />,
@@ -20,7 +20,7 @@ export const MDXComponents = {
     />
   ),
   img: (props: any) => (
-    <div className="my-12">
+    <div className="my-6 sm:my-12">
       <img className="rounded-2xl border border-[var(--border)] w-full object-cover shadow-2xl" {...props} />
       {props.alt && <p className="text-center text-sm mt-4 opacity-50 italic">{props.alt}</p>}
     </div>
@@ -41,23 +41,23 @@ export const MDXComponents = {
   ),
   Grid: ({ children, cols = 2, gap = 6 }: { children: React.ReactNode; cols?: number; gap?: number }) => {
     const colClasses: Record<number, string> = {
-      1: 'md:grid-cols-1',
-      2: 'md:grid-cols-2',
-      3: 'md:grid-cols-3',
-      4: 'md:grid-cols-4'
+      1: 'grid-cols-1',
+      2: 'grid-cols-1 md:grid-cols-2',
+      3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+      4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
     }
     const gapClasses: Record<number, string> = {
       4: 'gap-4',
-      6: 'gap-6',
-      8: 'gap-8',
-      12: 'gap-12',
-      16: 'gap-16'
+      6: 'gap-4 sm:gap-6',
+      8: 'gap-4 sm:gap-8',
+      12: 'gap-6 md:gap-12',
+      16: 'gap-8 md:gap-16'
     }
     return (
       <div className={cn(
-        'grid grid-cols-1 my-12',
-        colClasses[cols] || 'md:grid-cols-2',
-        gapClasses[gap] || 'gap-6'
+        'grid my-8 sm:my-12',
+        colClasses[cols] || 'grid-cols-1 md:grid-cols-2',
+        gapClasses[gap] || 'gap-4 sm:gap-6'
       )}>
         {children}
       </div>
