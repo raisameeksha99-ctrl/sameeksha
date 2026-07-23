@@ -8,6 +8,8 @@ import { MDXComponents } from '@/components/case-study/MDXComponents'
 import { Container, Text, Button, Heading } from '@/components'
 import { ArrowLeft } from 'lucide-react'
 
+import { RadiologyProvider } from '@/components/case-study/RadiologyContext'
+
 export default function ProjectPage() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
@@ -56,13 +58,15 @@ export default function ProjectPage() {
     const { default: Content, frontmatter } = project
     
     return (
-      <MDXProvider components={MDXComponents}>
-        <CaseStudyLayout metadata={frontmatter}>
-          <Suspense fallback={<div>Loading content...</div>}>
-            <Content />
-          </Suspense>
-        </CaseStudyLayout>
-      </MDXProvider>
+      <RadiologyProvider>
+        <MDXProvider components={MDXComponents}>
+          <CaseStudyLayout metadata={frontmatter}>
+            <Suspense fallback={<div>Loading content...</div>}>
+              <Content />
+            </Suspense>
+          </CaseStudyLayout>
+        </MDXProvider>
+      </RadiologyProvider>
     )
   } catch (error) {
     console.error('Render error in ProjectPage:', error)

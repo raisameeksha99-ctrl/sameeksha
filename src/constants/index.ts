@@ -1,15 +1,16 @@
 export const SITE = {
   name: 'Sameeksha Rai',
-  role: 'UI/UX Designer',
-  tagline: 'Designing with intention. Building with purpose.',
+  role: 'AI Product Designer',
+  tagline: 'Designing Intelligent AI Experiences That Feel Human.',
   email: 'hello@sameeksha.design',
   url: 'https://sameeksha.design',
 } as const
 
 export const NAV_LINKS = [
   { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about' },
   { label: 'Process', href: '#process' },
+  { label: 'Expertise', href: '#expertise' },
+  { label: 'Experience', href: '#experience' },
   { label: 'Contact', href: '#contact' },
 ] as const
 

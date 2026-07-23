@@ -4,8 +4,40 @@ import { Heading, Text } from '@/components'
 import { staggerContainer, defaultViewport } from '@/lib/animations'
 import { cn } from '@/lib/utils'
 import * as Blocks from './Blocks'
+import { RadiologyPrototype } from './RadiologyPrototype'
+import { 
+  RadiologyOverview, 
+  RadiologyPrototypeContainer, 
+  RadiologyDecisions, 
+  RadiologyResearchTimeline, 
+  RadiologyPersonasV2, 
+  RadiologyJourneyV2, 
+  RadiologyFlowV2, 
+  RadiologyIAV2, 
+  RadiologyDesignSystemV2,
+  RadiologyReflection,
+  RadiologyImpact,
+  RadiologyNDANotice,
+  RadiologyStickyCTA
+} from './RadiologyShowcase'
+import { ViewInPrototype } from './ViewInPrototype'
 
 export const MDXComponents = {
+  RadiologyPrototype,
+  RadiologyOverview,
+  RadiologyPrototypeContainer,
+  RadiologyDecisions,
+  RadiologyResearchTimeline,
+  RadiologyPersonas: RadiologyPersonasV2,
+  RadiologyJourney: RadiologyJourneyV2,
+  RadiologyFlow: RadiologyFlowV2,
+  RadiologyIA: RadiologyIAV2,
+  RadiologyDesignSystem: RadiologyDesignSystemV2,
+  RadiologyReflection,
+  RadiologyImpact,
+  RadiologyNDANotice,
+  RadiologyStickyCTA,
+  ViewInPrototype,
   h1: (props: any) => <Heading as="h1" size="xl" className="mt-8 mb-4 sm:mt-12 sm:mb-6" {...props} />,
   h2: (props: any) => <Heading as="h2" size="lg" className="mt-10 mb-4 sm:mt-16 sm:mb-6 pb-2 border-b border-[var(--border)]" {...props} />,
   h3: (props: any) => <Heading as="h3" size="md" className="mt-6 mb-3 sm:mt-8 sm:mb-4" {...props} />,

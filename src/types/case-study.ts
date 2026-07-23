@@ -7,6 +7,11 @@ export interface CaseStudyMetadata {
   thumbnail: string;
   slug: string;
   tags?: string[];
+  summary?: string;
+  aiTools?: string[];
+  designTools?: string[];
+  techPlatform?: string;
+  liveDemo?: string;
 }
 
 export interface CaseStudyModule {
