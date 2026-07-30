@@ -422,10 +422,16 @@ export default function HomePage() {
                 <motion.div variants={fadeUp}>
                   <Heading 
                     as="h1" 
-                    gradient 
                     className="text-[clamp(2.5rem,5.5vw,4.25rem)] tracking-tight leading-[1.08] font-extrabold"
                   >
-                    {SITE.tagline}
+                    <span className="text-gradient">Designing</span>{' '}
+                    <span className="font-serif italic font-normal text-[var(--color-brand-400)] tracking-wide">
+                      Intelligent AI
+                    </span>{' '}
+                    <span className="text-gradient">Experiences That Feel</span>{' '}
+                    <span className="font-serif italic font-normal text-[var(--color-brand-400)] tracking-wide">
+                      Human.
+                    </span>
                   </Heading>
                 </motion.div>
 
