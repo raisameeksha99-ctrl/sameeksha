@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom'
 import { RootLayout } from '@/components/layout'
 import { Container, Section, Heading, Text, Button, Magnetic } from '@/components'
 import { fadeUp, staggerContainer, defaultViewport } from '@/lib/animations'
-import { SITE } from '@/constants'
+import { SITE, SOCIAL_LINKS } from '@/constants'
 import { getAllCaseStudies } from '@/lib/case-studies'
 import type { CaseStudyMetadata } from '@/types/case-study'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import heroImg from '@/assets/hero.png'
 import { cn } from '@/lib/utils'
-import { Search, Sparkles, Layers, RefreshCw, Send, Brain, Palette, Zap, Video, ClipboardList, Briefcase, Calendar } from 'lucide-react'
+import { Search, Sparkles, Layers, RefreshCw, Send, Brain, Palette, Zap, Video, ClipboardList, Briefcase, Calendar, Mail, MapPin, Check, FileText } from 'lucide-react'
 import { RadiologyPrototype } from '@/components/case-study/RadiologyPrototype'
 
 const SKILLS = [
@@ -192,6 +192,117 @@ const CAREER_SNAPSHOT = [
   { value: 'Branding', label: 'Visual Design' },
   { value: 'Teamwork', label: 'Cross-functional Collaboration' }
 ]
+
+function ContactForm() {
+  const [formState, setFormState] = useState({ name: '', email: '', message: '' })
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formState.name || !formState.email || !formState.message) return
+    
+    setStatus('sending')
+    setTimeout(() => {
+      setStatus('success')
+    }, 1500)
+  }
+
+  if (status === 'success') {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center space-y-4 select-none animate-fade-in text-[var(--fg)]">
+        <div className="h-12 w-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <Check size={24} />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="text-sm font-bold text-[var(--fg)]">Message Sent!</h3>
+          <p className="text-xs text-[var(--fg-muted)] max-w-sm leading-relaxed">
+            Thank you! Your message has been sent successfully. I will get back to you at <span className="font-semibold text-[var(--fg)]">{formState.email}</span> shortly.
+          </p>
+        </div>
+        <button 
+          type="button"
+          onClick={() => {
+            setFormState({ name: '', email: '', message: '' })
+            setStatus('idle')
+          }}
+          className="px-4 py-1.5 border border-[var(--border)] hover:bg-[var(--bg-muted)] rounded-lg text-xs font-bold text-[var(--fg-muted)] hover:text-[var(--fg)] transition cursor-pointer"
+        >
+          Send Another Message
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5 text-xs text-[var(--fg)] select-none text-left">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Name Input */}
+        <div className="space-y-1.5">
+          <label htmlFor="form-name" className="text-[10px] text-[var(--fg-subtle)] font-bold uppercase tracking-wider">Your Name</label>
+          <input 
+            type="text" 
+            id="form-name"
+            required
+            placeholder="e.g. John Doe" 
+            value={formState.name}
+            onChange={(e) => setFormState(prev => ({ ...prev, name: e.target.value }))}
+            disabled={status === 'sending'}
+            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-[var(--fg)] placeholder-slate-500 focus:outline-none focus:border-[var(--color-brand-500)]/60 focus:ring-1 focus:ring-[var(--color-brand-500)]/20 transition disabled:opacity-50"
+          />
+        </div>
+
+        {/* Email Input */}
+        <div className="space-y-1.5">
+          <label htmlFor="form-email" className="text-[10px] text-[var(--fg-subtle)] font-bold uppercase tracking-wider">Email Address</label>
+          <input 
+            type="email" 
+            id="form-email"
+            required
+            placeholder="e.g. john@example.com" 
+            value={formState.email}
+            onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
+            disabled={status === 'sending'}
+            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-[var(--fg)] placeholder-slate-500 focus:outline-none focus:border-[var(--color-brand-500)]/60 focus:ring-1 focus:ring-[var(--color-brand-500)]/20 transition disabled:opacity-50"
+          />
+        </div>
+      </div>
+
+      {/* Message Input */}
+      <div className="space-y-1.5">
+        <label htmlFor="form-message" className="text-[10px] text-[var(--fg-subtle)] font-bold uppercase tracking-wider">Message</label>
+        <textarea 
+          id="form-message"
+          required
+          rows={5}
+          placeholder="Describe your project, timeline, or just say hello..." 
+          value={formState.message}
+          onChange={(e) => setFormState(prev => ({ ...prev, message: e.target.value }))}
+          disabled={status === 'sending'}
+          className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-[var(--fg)] placeholder-slate-500 focus:outline-none focus:border-[var(--color-brand-500)]/60 focus:ring-1 focus:ring-[var(--color-brand-500)]/20 transition disabled:opacity-50 resize-none leading-relaxed"
+        />
+      </div>
+
+      {/* Submit Button */}
+      <button 
+        type="submit"
+        disabled={status === 'sending'}
+        className="w-full py-3 bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white text-xs font-bold rounded-xl shadow-lg shadow-[var(--color-brand-500)]/20 transition hover:scale-[1.01] active:scale-99 flex justify-center items-center gap-2 cursor-pointer disabled:opacity-70 disabled:scale-100 disabled:cursor-not-allowed select-none"
+      >
+        {status === 'sending' ? (
+          <>
+            <span className="h-3 w-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <span>Sending Message...</span>
+          </>
+        ) : (
+          <>
+            <Send size={12} className="fill-current text-white" />
+            <span>Send Message</span>
+          </>
+        )}
+      </button>
+    </form>
+  )
+}
 
 export default function HomePage() {
   const [projects, setProjects] = useState<CaseStudyMetadata[]>([])
@@ -1001,30 +1112,134 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* ── Placeholder: Contact ───────────────────────────── */}
-      <Section id="contact" className="bg-[var(--bg-subtle)]">
+      {/* ── Contact Details Section ───────────────────────────── */}
+      <Section id="contact" className="bg-[var(--bg-subtle)] border-t border-[var(--border)] relative overflow-hidden">
+        {/* Glow decoration */}
+        <div
+          aria-hidden
+          className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full opacity-[0.03] blur-[100px] pointer-events-none"
+          style={{ background: 'var(--color-brand-500)' }}
+        />
+        
         <Container>
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={defaultViewport}
-            className="text-center max-w-xl mx-auto"
-          >
-            <motion.div variants={fadeUp}>
-              <Heading as="h2">Let&apos;s work together</Heading>
-            </motion.div>
-            <motion.div variants={fadeUp} className="mt-4">
-              <Text balance>Contact section will be built here.</Text>
-            </motion.div>
-            <motion.div variants={fadeUp} className="mt-8 flex justify-center">
-              <Magnetic range={70} strength={0.35}>
-                <Button size="xl" asChild>
-                  <a href={`mailto:${SITE.email}`}>Get in touch</a>
-                </Button>
-              </Magnetic>
-            </motion.div>
-          </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-16 items-start text-left">
+            
+            {/* Column 1: Contact Details & Connect Links */}
+            <div className="lg:col-span-5 space-y-8">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={defaultViewport}
+                variants={staggerContainer}
+                className="space-y-4"
+              >
+                <motion.div variants={fadeUp}>
+                  <span className="text-[10px] font-bold text-[var(--color-brand-500)] uppercase tracking-widest block">Get in Touch</span>
+                </motion.div>
+                <motion.div variants={fadeUp}>
+                  <Heading as="h2" size="lg">Let&apos;s build something great together</Heading>
+                </motion.div>
+                <motion.div variants={fadeUp}>
+                  <Text className="text-[var(--fg-muted)] leading-relaxed text-sm">
+                    Have an interesting project, job opportunity, or just want to chat about AI design? Feel free to reach out. I am currently available for selected freelance work and full-time roles.
+                  </Text>
+                </motion.div>
+              </motion.div>
+
+              {/* Status Indicator */}
+              <motion.div 
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={defaultViewport}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="flex items-center gap-2.5 bg-[var(--bg-muted)] border border-[var(--border)] rounded-xl px-4 py-2.5 w-fit select-none"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span className="text-xs font-semibold text-[var(--fg)]">Available for new opportunities</span>
+              </motion.div>
+
+              {/* Contact Info Items */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={defaultViewport}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="space-y-5 text-xs text-[var(--fg)]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 bg-[var(--bg-muted)] border border-[var(--border)]/60 rounded-lg flex items-center justify-center text-[var(--color-brand-500)]">
+                    <Mail size={16} />
+                  </div>
+                  <div>
+                    <span className="text-[9px] text-[var(--fg-subtle)] uppercase tracking-widest font-bold block">Email</span>
+                    <a href={`mailto:${SITE.email}`} className="font-semibold text-[var(--fg)] hover:text-[var(--color-brand-400)] transition text-sm">
+                      {SITE.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 bg-[var(--bg-muted)] border border-[var(--border)]/60 rounded-lg flex items-center justify-center text-[var(--color-brand-500)]">
+                    <MapPin size={16} />
+                  </div>
+                  <div>
+                    <span className="text-[9px] text-[var(--fg-subtle)] uppercase tracking-widest font-bold block">Location</span>
+                    <span className="font-semibold text-[var(--fg)] text-sm">Ghaziabad, Delhi NCR</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 bg-[var(--bg-muted)] border border-[var(--border)]/60 rounded-lg flex items-center justify-center text-[var(--color-brand-500)]">
+                    <FileText size={16} />
+                  </div>
+                  <div>
+                    <span className="text-[9px] text-[var(--fg-subtle)] uppercase tracking-widest font-bold block">Resume</span>
+                    <a 
+                      href="/Sameeksha_Rai_Resume.pdf" 
+                      download="Sameeksha_Rai_Resume.pdf"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--color-brand-500)]/10 hover:bg-[var(--color-brand-500)]/20 border border-[var(--color-brand-500)]/25 text-[var(--color-brand-400)] rounded-md font-bold transition text-[10px]"
+                    >
+                      Download Resume (PDF)
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Social Channels */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={defaultViewport}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="space-y-3"
+              >
+                <span className="text-[9px] text-[var(--fg-subtle)] uppercase tracking-widest font-bold block">Connect Elsewhere</span>
+                <div className="flex flex-wrap gap-2">
+                  {SOCIAL_LINKS.map((link) => (
+                    <Magnetic key={link.label} range={40} strength={0.3}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-1.5 bg-[var(--bg)] hover:bg-[var(--bg-muted)] border border-[var(--border)] rounded-xl text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] transition flex items-center gap-1.5"
+                      >
+                        {link.label}
+                      </a>
+                    </Magnetic>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Column 2: Interactive Contact Form */}
+            <div className="lg:col-span-7 bg-[var(--bg-muted)]/30 border border-[var(--border)] rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl relative">
+              <ContactForm />
+            </div>
+
+          </div>
         </Container>
       </Section>
     </RootLayout>

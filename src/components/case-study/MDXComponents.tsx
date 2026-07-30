@@ -20,6 +20,27 @@ import {
   RadiologyNDANotice,
   RadiologyStickyCTA
 } from './RadiologyShowcase'
+import { FurnitPrototype } from './FurnitPrototype'
+import { 
+  FurnitOverview, 
+  FurnitPrototypeContainer, 
+  FurnitProblemStorytelling, 
+  FurnitWorkflowExperience, 
+  FurnitStrategy, 
+  FurnitResearchSummary, 
+  FurnitPersonas, 
+  FurnitJourney, 
+  FurnitFlow, 
+  FurnitIA, 
+  FurnitWireframes, 
+  FurnitDesignSystem, 
+  FurnitFinalDesign, 
+  FurnitReflection,
+  FurnitImpact, 
+  FurnitNDANotice, 
+  FurnitStickyCTA,
+  FurnitHero
+} from './FurnitShowcase'
 import { ViewInPrototype } from './ViewInPrototype'
 
 export const MDXComponents = {
@@ -37,6 +58,25 @@ export const MDXComponents = {
   RadiologyImpact,
   RadiologyNDANotice,
   RadiologyStickyCTA,
+  FurnitPrototype,
+  FurnitOverview,
+  FurnitPrototypeContainer,
+  FurnitProblemStorytelling,
+  FurnitWorkflowExperience,
+  FurnitStrategy,
+  FurnitResearchSummary,
+  FurnitPersonas,
+  FurnitJourney,
+  FurnitFlow,
+  FurnitIA,
+  FurnitWireframes,
+  FurnitDesignSystem,
+  FurnitFinalDesign,
+  FurnitReflection,
+  FurnitImpact,
+  FurnitNDANotice,
+  FurnitStickyCTA,
+  FurnitHero,
   ViewInPrototype,
   h1: (props: any) => <Heading as="h1" size="xl" className="mt-8 mb-4 sm:mt-12 sm:mb-6" {...props} />,
   h2: (props: any) => <Heading as="h2" size="lg" className="mt-10 mb-4 sm:mt-16 sm:mb-6 pb-2 border-b border-[var(--border)]" {...props} />,
