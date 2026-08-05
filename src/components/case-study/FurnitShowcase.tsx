@@ -523,8 +523,6 @@ export function FurnitResearchSummary() {
 // 7. USER PERSONAS
 // ==========================================
 export function FurnitPersonas() {
-  const [expandedIdx, setExpandedIdx] = useState<number | null>(0)
-
   const personas = [
     {
       name: 'Sarah Jenkins',
@@ -548,27 +546,16 @@ export function FurnitPersonas() {
     }
   ]
 
-  const handleToggle = (idx: number) => {
-    setExpandedIdx(expandedIdx === idx ? null : idx)
-  }
-
   return (
-    <div className="space-y-4 my-10 select-none max-w-3xl mx-auto text-xs">
+    <div className="my-10 max-w-4xl mx-auto text-xs">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {personas.map((p, idx) => {
-          const isExpanded = expandedIdx === idx
-          return (
-            <div
-              key={p.name}
-              onClick={() => handleToggle(idx)}
-              className={cn(
-                "border rounded-[var(--radius-xl)] p-5 cursor-pointer transition-all duration-300 flex flex-col justify-between select-none",
-                isExpanded 
-                  ? "bg-[var(--bg-muted)]/40 border-[var(--color-brand-500)]/50 shadow-lg" 
-                  : "bg-[var(--bg)] border-[var(--border)] hover:border-[var(--color-brand-500)]/40"
-              )}
-            >
-              <div className="flex items-center gap-3 mb-3">
+        {personas.map((p) => (
+          <div
+            key={p.name}
+            className="bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-xl)] p-5 flex flex-col justify-between shadow-sm hover:border-[var(--color-brand-500)]/40 hover:shadow-md transition-all duration-300"
+          >
+            <div>
+              <div className="flex items-center gap-3 mb-3 pb-3 border-b border-[var(--border)]/40">
                 <span className="text-xl">{p.avatar}</span>
                 <div>
                   <h4 className="font-bold text-[var(--fg)] leading-tight">{p.name}</h4>
@@ -576,40 +563,35 @@ export function FurnitPersonas() {
                 </div>
               </div>
               
-              {isExpanded ? (
-                <div className="mt-4 pt-4 border-t border-[var(--border)]/40 space-y-3.5">
-                  <div>
-                    <span className="text-[var(--color-brand-400)] font-semibold tracking-wider uppercase text-[9px] block mb-1">Goals</span>
-                    <ul className="list-disc list-inside space-y-0.5 text-[var(--fg-muted)]">
-                      {p.goals.map((g, i) => <li key={i}>{g}</li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <span className="text-rose-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Pain Points</span>
-                    <ul className="list-disc list-inside space-y-0.5 text-[var(--fg-muted)]">
-                      {p.pains.map((pa, i) => <li key={i}>{pa}</li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <span className="text-purple-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Motivations</span>
-                    <p className="text-[var(--fg-muted)] leading-relaxed">{p.motivations.join(', ')}</p>
-                  </div>
-                  <div>
-                    <span className="text-emerald-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Primary Tasks</span>
-                    <p className="text-[var(--fg-muted)] leading-relaxed">{p.tasks.join(', ')}</p>
-                  </div>
-                  <div className="bg-[var(--bg-muted)]/50 p-2.5 rounded-lg border border-[var(--border)] text-[10px] text-[var(--fg-muted)] italic">
-                    {p.extra}
-                  </div>
+              <div className="space-y-4 mt-3">
+                <div>
+                  <span className="text-[var(--color-brand-400)] font-semibold tracking-wider uppercase text-[9px] block mb-1">Goals</span>
+                  <ul className="list-disc list-inside space-y-0.5 text-[var(--fg-muted)]">
+                    {p.goals.map((g, i) => <li key={i}>{g}</li>)}
+                  </ul>
                 </div>
-              ) : (
-                <div className="mt-2 text-[10px] text-[var(--fg-subtle)] italic">
-                  Click to expand details
+                <div>
+                  <span className="text-rose-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Pain Points</span>
+                  <ul className="list-disc list-inside space-y-0.5 text-[var(--fg-muted)]">
+                    {p.pains.map((pa, i) => <li key={i}>{pa}</li>)}
+                  </ul>
                 </div>
-              )}
+                <div>
+                  <span className="text-purple-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Motivations</span>
+                  <p className="text-[var(--fg-muted)] leading-relaxed">{p.motivations.join(', ')}</p>
+                </div>
+                <div>
+                  <span className="text-emerald-400 font-semibold tracking-wider uppercase text-[9px] block mb-1">Primary Tasks</span>
+                  <p className="text-[var(--fg-muted)] leading-relaxed">{p.tasks.join(', ')}</p>
+                </div>
+              </div>
             </div>
-          )
-        })}
+
+            <div className="mt-5 pt-3 border-t border-[var(--border)]/40 bg-[var(--bg-muted)]/40 p-2.5 rounded-lg text-[10px] text-[var(--fg-muted)] italic leading-relaxed">
+              {p.extra}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   )

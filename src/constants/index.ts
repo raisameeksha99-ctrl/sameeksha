@@ -15,8 +15,8 @@ export const NAV_LINKS = [
 ] as const
 
 export const SOCIAL_LINKS = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sameeksha-rai-9924031b4/', icon: 'linkedin' },
-  { label: 'Behance', href: 'https://www.behance.net/sameeksharai2', icon: 'behance' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sameeksharai', icon: 'linkedin' },
+  { label: 'Behance', href: 'https://www.behance.net/sameeksharai', icon: 'behance' },
   { label: 'GitHub', href: 'https://github.com/raisameeksha99-ctrl', icon: 'github' },
 ] as const
 
