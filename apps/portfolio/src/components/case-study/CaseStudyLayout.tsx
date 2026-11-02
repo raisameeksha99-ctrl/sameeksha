@@ -8,14 +8,16 @@ import type { CaseStudyMetadata } from '@/types/case-study'
 interface CaseStudyLayoutProps {
   children: React.ReactNode
   metadata: CaseStudyMetadata
+  hideHeader?: boolean
 }
 
-export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({ children, metadata }) => {
+export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({ children, metadata, hideHeader }) => {
   return (
     <RootLayout>
       <article className="pb-24">
         {/* Hero Section */}
-        <header className="relative py-20 md:py-32 overflow-hidden border-b border-[var(--border)]">
+        {!hideHeader && (
+          <header className="relative py-20 md:py-32 overflow-hidden border-b border-[var(--border)]">
            <div
             aria-hidden
             className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full opacity-[0.06] blur-[120px]"
@@ -71,6 +73,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({ children, meta
             </motion.div>
           </Container>
         </header>
+        )}
 
         {/* Content */}
         <Container className="mt-8 sm:mt-16">

@@ -9,6 +9,7 @@ import { Container, Text, Button, Heading } from '@/components'
 import { ArrowLeft } from 'lucide-react'
 
 import { RadiologyProvider } from '@/components/case-study/RadiologyContext'
+import { FurnitProvider } from '@/components/case-study/FurnitContext'
 
 export default function ProjectPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -58,15 +59,17 @@ export default function ProjectPage() {
     const { default: Content, frontmatter } = project
     
     return (
-      <RadiologyProvider>
-        <MDXProvider components={MDXComponents}>
-          <CaseStudyLayout metadata={frontmatter}>
-            <Suspense fallback={<div>Loading content...</div>}>
-              <Content />
-            </Suspense>
-          </CaseStudyLayout>
-        </MDXProvider>
-      </RadiologyProvider>
+      <FurnitProvider>
+        <RadiologyProvider>
+          <MDXProvider components={MDXComponents}>
+            <CaseStudyLayout metadata={frontmatter} hideHeader={frontmatter.slug === 'furnit'}>
+              <Suspense fallback={<div>Loading content...</div>}>
+                <Content />
+              </Suspense>
+            </CaseStudyLayout>
+          </MDXProvider>
+        </RadiologyProvider>
+      </FurnitProvider>
     )
   } catch (error) {
     console.error('Render error in ProjectPage:', error)

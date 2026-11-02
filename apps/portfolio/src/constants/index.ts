@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Sameeksha Rai',
   role: 'AI Product Designer',
   tagline: 'Designing Intelligent AI Experiences That Feel Human.',
-  email: 'hello@sameeksha.design',
+  email: 'rai.sameeksha99@gmail.com',
   url: 'https://sameeksha.design',
 } as const
 
@@ -15,10 +15,9 @@ export const NAV_LINKS = [
 ] as const
 
 export const SOCIAL_LINKS = [
-  { label: 'Dribbble', href: 'https://dribbble.com', icon: 'dribbble' },
-  { label: 'Behance', href: 'https://behance.net', icon: 'behance' },
-  { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
-  { label: 'GitHub', href: 'https://github.com', icon: 'github' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sameeksharai', icon: 'linkedin' },
+  { label: 'Behance', href: 'https://www.behance.net/sameeksharai', icon: 'behance' },
+  { label: 'GitHub', href: 'https://github.com/raisameeksha99-ctrl', icon: 'github' },
 ] as const
 
 export const ANIMATION = {

@@ -11,146 +11,106 @@ export const frontmatter = {
   aiTools: ["Gemini", "Veo", "Figma AI", "Claude"],
   designTools: ["Figma", "Adobe CC"],
   techPlatform: "iOS App (ARKit)",
-  liveDemo: "https://furnit-demo.example.com"
+  liveDemo: "/projects/furnit/prototype"
 }
 
-# Overview
-FurnIT is a mobile application designed to bridge the gap between digital furniture shopping and physical space constraints. By leveraging Augmented Reality (AR), users can visualize furniture in their actual living spaces before making a purchase.
+<FurnitHero />
 
-# Problem
-Traditional furniture shopping often leads to uncertainty about size, style, and fit. Users frequently return items because they don't match their existing decor or are too large for the room.
+<span id="overview" />
 
-# Research
+# Product Overview
 
-<Section title="Research Objective">
-Understand the challenges users face while purchasing furniture online, especially around visualization, sizing confidence, and trust in purchase decisions.
-</Section>
+<FurnitOverview 
+  role={frontmatter.role}
+  timeline={frontmatter.duration}
+  industry={frontmatter.category}
+  platform={frontmatter.techPlatform}
+  responsibilities={["AI Renders", "Interaction Design", "Spatial Architecture"]}
+  tools={frontmatter.designTools}
+>
+  FurnIT is a mobile application designed to bridge the gap between digital furniture shopping and physical space constraints. By leveraging Augmented Reality (AR) and deep generative AI, users can visualize, customize, and place furniture in their actual living spaces before committing to a rental plan or purchasing.
+</FurnitOverview>
 
-<Section title="Research Methods">
-<Grid cols={3}>
-  <MethodCard 
-    title="User Interviews" 
-    description="12 participants interviewed to understand emotional triggers and pain points in home planning." 
-    icon="Users"
-  />
-  <MethodCard 
-    title="Competitive Analysis" 
-    description="Evaluating current AR solutions in the market to identify usability gaps." 
-    icon="Search"
-  />
-  <MethodCard 
-    title="Survey Responses" 
-    description="86 users surveyed to gather quantitative data on shopping habits." 
-    icon="ClipboardCheck"
-  />
-  <MethodCard 
-    title="Journey Mapping" 
-    description="Visualizing the end-to-end user experience from discovery to assembly." 
-    icon="Map"
-  />
-  <MethodCard 
-    title="Usability Testing" 
-    description="Observing users interact with existing furniture e-commerce platforms." 
-    icon="CheckCircle2"
-  />
-</Grid>
-</Section>
+# The Problem
 
-<Section title="Quantitative Insights">
-<Grid cols={3}>
-  <ProgressCircle 
-    percentage={81} 
-    label="AR Trust Factor" 
-    value="81%" 
-  />
-  <StatCard 
-    value="72%" 
-    label="Visualization Struggle" 
-    subtext="Users find it difficult to visualize furniture in their own space before buying." 
-    percentage={72}
-  />
-  <StatCard 
-    value="64%" 
-    label="Sizing Anxiety" 
-    subtext="Users worry about incorrect dimensions and whether the item will actually fit." 
-    percentage={64}
-  />
-  <StatCard 
-    value="58%" 
-    label="Return Hesitation" 
-    subtext="Fear of difficult returns prevents users from committing to large purchases." 
-    percentage={58}
-  />
-  <StatCard 
-    value="46%" 
-    label="Purchase Abandonment" 
-    subtext="Users abandon carts due to a lack of confidence in their selection." 
-    percentage={46}
-  />
-</Grid>
-</Section>
+Traditional furniture shopping often leads to uncertainty about size, style, and fit. Users frequently return items because they don't match their existing decor or are too large for the room, creating huge logistical overhead and cart abandonment.
 
-<Section title="User Pain Points">
-<Grid cols={2} gap={12}>
-  <div className="space-y-4">
-    <PainPoint title="Uncertainty about furniture size" description="Measuring spaces manually is prone to error and time-consuming." />
-    <PainPoint title="Difficulty imagining placement" description="Hard to see how new items interact with existing light and decor." />
-    <PainPoint title="Fear of mismatch" description="Concerns about color accuracy and style consistency across brands." />
-  </div>
-  <div className="space-y-4">
-    <PainPoint title="Complex return process" description="The physical effort of returning heavy furniture creates mental friction." />
-    <PainPoint title="Lack of confidence" description="No way to 'test drive' the furniture in the intended environment." />
-  </div>
-</Grid>
-</Section>
+<FurnitProblemStorytelling />
 
-<Section title="Key Research Insights">
-<Grid cols={2}>
-  <InsightCard title="Confidence > Discounts">
-    Users value confidence in their choice more than price drops when it comes to long-term furniture investments.
-  </InsightCard>
-  <InsightCard title="Visualization Impacts Completion">
-    Direct correlation between visual certainty and the likelihood of completing a high-ticket checkout.
-  </InsightCard>
-  <InsightCard title="Trust Indicators">
-    Transparent return policies and realistic spatial previews are the most influential trust markers.
-  </InsightCard>
-</Grid>
-</Section>
+# Expected Product Impact
 
-<Section title="Design Opportunities">
-<Grid cols={3}>
-  <OpportunityCard 
-    number="01"
-    title="AR Room Preview"
-    description="Enable real-time 1:1 scale visualization using the mobile camera."
-  />
-  <OpportunityCard 
-    number="02"
-    title="Spatial Planning"
-    description="Smart dimension guidance that automatically detects room boundaries."
-  />
-  <OpportunityCard 
-    number="03"
-    title="Personalized Recs"
-    description="Room-matching algorithms based on existing furniture styles."
-  />
-</Grid>
-</Section>
+Anticipated performance indicators based on spatial preview features.
 
-# Process
-My process involved iterative prototyping, starting from user flows to high-fidelity AR simulations. We focused on a "Spatial-First" approach where the camera is the primary interface.
+<FurnitImpact />
 
-# Wireframes
-Initial sketches focused on the transition from the product catalog to the AR viewer.
-![FurnIT Wireframes](/images/projects/furnit-wireframes.jpg)
+# AI Customization Experience
 
-# UI Design
-The UI utilizes a minimalist aesthetic with soft neutrals to let the furniture products stand out. High-contrast typography ensures readability while in AR mode.
+Our signature feature lets users generate bespoke textures, fabric options, and material customizations via natural language prompts, instantly rendered onto 3D furniture meshes in the spatial camera.
 
-# Outcomes
-- 40% reduction in return rates during the pilot phase.
-- 25% increase in user session duration compared to the legacy web platform.
+<FurnitWorkflowExperience />
 
-# Learnings
-Integrating AR requires a deep understanding of lighting and depth perception. Future iterations will focus on multi-item spatial planning.
+# Interactive Product Prototype
+
+<FurnitPrototypeContainer />
+
+# Product Strategy
+
+The strategic foundation focuses on driving conversion confidence, reducing warehouse return costs, and offering tailored subscription flexibility.
+
+<FurnitStrategy />
+
+# Research Summary
+
+Understanding online buyer hesitation when selecting large-scale furniture investments.
+
+<FurnitResearchSummary />
+
+# User Personas
+
+Target personas segmented by renting flexibility and custom quality assurance needs.
+
+<FurnitPersonas />
+
+# User Journey
+
+Visualizing the end-to-end user path from inspiration and size checking to customization checkouts.
+
+<FurnitJourney />
+
+# User Flow
+
+Detailed interaction nodes showing the core customizer pipeline and checkout options.
+
+<FurnitFlow />
+
+# Information Architecture
+
+Hierarchical structure of the FurnIT mobile application navigation.
+
+<FurnitIA />
+
+# Wireframe Evolution
+
+Progression from initial paper layouts to high-fidelity final renders.
+
+<FurnitWireframes />
+
+# Design System
+
+Interactive design system showcasing swatches, typography, forms, button specs, and modals.
+
+<FurnitDesignSystem />
+
+# Final Design Mockups
+
+Explore key application screens showcasing catalog tiles, canvas overlays, and live order tracking maps.
+
+<FurnitFinalDesign />
+
+# Reflection
+
+Key takeaways from building AI-powered spatial interactions.
+
+<FurnitReflection />
+
+<FurnitStickyCTA />
