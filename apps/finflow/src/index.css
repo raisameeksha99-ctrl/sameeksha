@@ -110,6 +110,7 @@
 }
 
 /* Glass panel */
+.glass-panel,
 .glass-panel-dark {
   background: rgba(16, 20, 17, 0.85);
   backdrop-filter: blur(20px);

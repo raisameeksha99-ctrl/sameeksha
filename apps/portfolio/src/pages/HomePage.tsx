@@ -11,6 +11,7 @@ import { AuroraBackground } from '@/components/ui/aurora-background'
 import { cn } from '@/lib/utils'
 import { Search, Sparkles, Layers, RefreshCw, Send, Brain, Palette, Zap, Video, ClipboardList, Briefcase, Calendar, Mail, MapPin, Check, FileText } from 'lucide-react'
 import { RadiologyPrototype } from '@/components/case-study/RadiologyPrototype'
+import { FinFlowThumbnail } from '@/components/case-study/finflow/FinFlowThumbnail'
 
 const SKILLS = [
   'AI Product Design',
@@ -650,7 +651,7 @@ export default function HomePage() {
             )}
 
             <div 
-              className="grid grid-cols-1 md:grid-cols-2 gap-8 py-8 max-w-4xl mx-auto"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-8 max-w-6xl mx-auto"
             >
               <AnimatePresence mode="popLayout">
                 {projects.length > 0 ? (
@@ -676,6 +677,8 @@ export default function HomePage() {
                                     </div>
                                   </div>
                                 </div>
+                              ) : project.slug === 'finflow' ? (
+                                <FinFlowThumbnail />
                               ) : project.thumbnail ? (
                                 <img 
                                   src={project.thumbnail} 
@@ -752,9 +755,13 @@ export default function HomePage() {
                               </Button>
                               {project.liveDemo && (
                                 <Button size="sm" variant="secondary" className="flex-1 text-xs font-semibold" asChild>
-                                  <a href={project.liveDemo} target="_blank" rel="noopener noreferrer">
-                                    Live Demo
-                                  </a>
+                                  {project.liveDemo.startsWith('/') ? (
+                                    <Link to={project.liveDemo}>Live Demo</Link>
+                                  ) : (
+                                    <a href={project.liveDemo} target="_blank" rel="noopener noreferrer">
+                                      Live Demo
+                                    </a>
+                                  )}
                                 </Button>
                               )}
                             </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Star, Check, ArrowUpRight } from 'lucide-react';
+import { Star, Check } from 'lucide-react';
 import { HeroThreeBackground } from './HeroThreeBackground';
 import { HeroDashboardMockup } from './HeroDashboardMockup';
 import { Card3DTilt } from '../ui/Card3DTilt';

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, TrendingDown, Clock, Layers } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface ChallengeItem {
   id: string;

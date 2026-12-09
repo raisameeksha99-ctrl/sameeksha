@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ScrollHighlightText } from '../ui/ScrollHighlightText';
-import { Star, Check, ArrowUpRight } from 'lucide-react';
+import { Star, Check } from 'lucide-react';
 
 export const FinalCta: React.FC = () => {
   const [email, setEmail] = useState('');

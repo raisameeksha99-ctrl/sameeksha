@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Search,
   LayoutDashboard,
@@ -11,9 +11,8 @@ import {
   Layers,
   Wifi,
   MoreHorizontal,
-  ChevronDown,
 } from 'lucide-react';
-import { AnimatedCounter, formatIndianCurrency } from '../ui/AnimatedCounter';
+import { AnimatedCounter } from '../ui/AnimatedCounter';
 
 type PeriodType = '1D' | '1m' | '1w' | '6m' | '1y';
 

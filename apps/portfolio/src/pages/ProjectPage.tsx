@@ -10,6 +10,8 @@ import { ArrowLeft } from 'lucide-react'
 
 import { RadiologyProvider } from '@/components/case-study/RadiologyContext'
 import { FurnitProvider } from '@/components/case-study/FurnitContext'
+import { BookCaseStudy } from '@/components/case-study/book/BookCaseStudy'
+import { finflowBookSlides } from '@/components/case-study/finflow/finflowBookData'
 
 export default function ProjectPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -55,9 +57,20 @@ export default function ProjectPage() {
     )
   }
 
+  const { default: Content, frontmatter } = project
+
+  if (frontmatter.slug === 'finflow' || slug === 'finflow') {
+    return (
+      <BookCaseStudy
+        projectTitle={frontmatter.title}
+        slides={finflowBookSlides}
+        liveUrl="/projects/finflow/prototype"
+        liveLabel="View Website"
+      />
+    )
+  }
+
   try {
-    const { default: Content, frontmatter } = project
-    
     return (
       <FurnitProvider>
         <RadiologyProvider>

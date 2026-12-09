@@ -1,16 +1,11 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { ScrollHighlightText } from '../ui/ScrollHighlightText';
 import {
   Wallet,
   Receipt,
   ShieldCheck,
-  Zap,
-  ArrowUpRight,
   TrendingUp,
   CreditCard,
-  Building,
-  Lock,
 } from 'lucide-react';
 
 export const FeaturesBento: React.FC = () => {

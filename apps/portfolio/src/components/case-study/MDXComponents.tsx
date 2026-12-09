@@ -42,6 +42,14 @@ import {
   FurnitHero
 } from './FurnitShowcase'
 import { ViewInPrototype } from './ViewInPrototype'
+import {
+  FinFlowOverview,
+  FinFlowPrototypeContainer,
+  FinFlowImpact,
+  FinFlowFeatures,
+  FinFlowDesignSystem,
+  FinFlowStickyCTA
+} from './finflow/FinFlowShowcase'
 
 export const MDXComponents = {
   RadiologyPrototype,
@@ -78,6 +86,12 @@ export const MDXComponents = {
   FurnitStickyCTA,
   FurnitHero,
   ViewInPrototype,
+  FinFlowOverview,
+  FinFlowPrototypeContainer,
+  FinFlowImpact,
+  FinFlowFeatures,
+  FinFlowDesignSystem,
+  FinFlowStickyCTA,
   h1: (props: any) => <Heading as="h1" size="xl" className="mt-8 mb-4 sm:mt-12 sm:mb-6" {...props} />,
   h2: (props: any) => <Heading as="h2" size="lg" className="mt-10 mb-4 sm:mt-16 sm:mb-6 pb-2 border-b border-[var(--border)]" {...props} />,
   h3: (props: any) => <Heading as="h3" size="md" className="mt-6 mb-3 sm:mt-8 sm:mb-4" {...props} />,
