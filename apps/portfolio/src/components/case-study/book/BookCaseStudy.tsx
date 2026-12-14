@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, useReducedMotion, type PanInfo } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   ArrowLeft,
   ChevronLeft,
@@ -45,8 +45,26 @@ export function BookCaseStudy({
   const prefersReducedMotion = useReducedMotion()
   const touchStartX = useRef<number | null>(null)
   const pageScrollRef = useRef<HTMLDivElement | null>(null)
+  const stepperScrollRef = useRef<HTMLDivElement | null>(null)
   const stepperTabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const mobileCarouselRef = useRef<HTMLDivElement | null>(null)
+  const mobileSlideScrollRefs = useRef<(HTMLDivElement | null)[]>([])
+  const currentIndexRef = useRef(currentIndex)
+  const isProgrammaticScrollRef = useRef(false)
+  const programmaticTimeoutRef = useRef<number | null>(null)
+  const scrollSettleTimeoutRef = useRef<number | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    currentIndexRef.current = currentIndex
+  }, [currentIndex])
+
+  useEffect(() => {
+    return () => {
+      if (programmaticTimeoutRef.current !== null) window.clearTimeout(programmaticTimeoutRef.current)
+      if (scrollSettleTimeoutRef.current !== null) window.clearTimeout(scrollSettleTimeoutRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -74,11 +92,37 @@ export function BookCaseStudy({
   }, [])
 
   useEffect(() => {
+    const container = stepperScrollRef.current
     const activeTab = stepperTabRefs.current[currentIndex]
-    if (activeTab) {
-      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
-    }
+    if (!container || !activeTab) return
+    const targetLeft =
+      activeTab.offsetLeft - container.clientWidth / 2 + activeTab.offsetWidth / 2
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' })
   }, [currentIndex])
+
+  useEffect(() => {
+    if (!isMobile) return
+    const carousel = mobileCarouselRef.current
+    if (!carousel) return
+
+    const syncCarouselWidth = () => {
+      if (carousel.clientWidth <= 0) return
+      isProgrammaticScrollRef.current = true
+      carousel.scrollTo({
+        left: currentIndexRef.current * carousel.clientWidth,
+        behavior: 'auto',
+      })
+      if (programmaticTimeoutRef.current !== null) window.clearTimeout(programmaticTimeoutRef.current)
+      programmaticTimeoutRef.current = window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false
+      }, 100)
+    }
+
+    syncCarouselWidth()
+    const observer = new ResizeObserver(syncCarouselWidth)
+    observer.observe(carousel)
+    return () => observer.disconnect()
+  }, [isMobile])
 
   const total = slides.length
   const activeSlide = slides[currentIndex]
@@ -96,11 +140,22 @@ export function BookCaseStudy({
       }
 
       setCurrentIndex(nextIndex)
-      if (pageScrollRef.current) {
+      if (isMobile && mobileCarouselRef.current) {
+        const carousel = mobileCarouselRef.current
+        const targetLeft = nextIndex * carousel.clientWidth
+        isProgrammaticScrollRef.current = true
+        if (programmaticTimeoutRef.current !== null) window.clearTimeout(programmaticTimeoutRef.current)
+        programmaticTimeoutRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false
+        }, 450)
+        carousel.scrollTo({ left: targetLeft, behavior: 'smooth' })
+        const slideScroller = mobileSlideScrollRefs.current[nextIndex]
+        if (slideScroller) slideScroller.scrollTop = 0
+      } else if (pageScrollRef.current) {
         pageScrollRef.current.scrollTop = 0
       }
     },
-    [currentIndex, total, soundEnabled]
+    [currentIndex, total, soundEnabled, isMobile]
   )
 
   const handleNext = useCallback(() => {
@@ -142,20 +197,69 @@ export function BookCaseStudy({
     else handlePrev()
   }
 
-  const handleCarouselDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (!isMobile) return
-    if (info.offset.x < -55 || info.velocity.x < -320) {
-      handleNext()
-    } else if (info.offset.x > 55 || info.velocity.x > 320) {
-      handlePrev()
+  const handleMobileCarouselScroll = () => {
+    const carousel = mobileCarouselRef.current
+    if (!carousel || carousel.clientWidth <= 0) return
+
+    if (isProgrammaticScrollRef.current) {
+      const targetLeft = currentIndexRef.current * carousel.clientWidth
+      if (Math.abs(carousel.scrollLeft - targetLeft) < 2) {
+        isProgrammaticScrollRef.current = false
+      }
+      return
+    }
+
+    if (scrollSettleTimeoutRef.current !== null) {
+      window.clearTimeout(scrollSettleTimeoutRef.current)
+    }
+    scrollSettleTimeoutRef.current = window.setTimeout(() => {
+      const nextIdx = Math.max(
+        0,
+        Math.min(total - 1, Math.round(carousel.scrollLeft / carousel.clientWidth))
+      )
+      if (nextIdx !== currentIndexRef.current) {
+        const dir: 1 | -1 = nextIdx > currentIndexRef.current ? 1 : -1
+        setDirection(dir)
+        if (soundEnabled) {
+          playPageTurnSound(dir === 1 ? 'next' : 'prev')
+        }
+        setCurrentIndex(nextIdx)
+      }
+    }, 90)
+  }
+
+  const handleStepperWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = stepperScrollRef.current
+    if (!el || el.scrollWidth <= el.clientWidth) return
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      el.scrollLeft += e.deltaY
     }
   }
 
   const prevSlide = currentIndex > 0 ? slides[currentIndex - 1] : null
   const nextSlide = currentIndex < total - 1 ? slides[currentIndex + 1] : null
 
+  const renderLiveButton = (className: string) => {
+    if (!liveUrl) return null
+    const content = (
+      <>
+        <span>{liveLabel}</span>
+        <ExternalLink size={13} />
+      </>
+    )
+    return liveUrl.startsWith('/') ? (
+      <Link to={liveUrl} className={className}>
+        {content}
+      </Link>
+    ) : (
+      <a href={liveUrl} target="_blank" rel="noopener noreferrer" className={className}>
+        {content}
+      </a>
+    )
+  }
+
   return (
-    <div className="w-screen h-[100dvh] bg-[var(--bg-subtle)] text-[var(--fg)] flex flex-col overflow-hidden select-none">
+    <div className="w-full h-[100dvh] bg-[var(--bg-subtle)] text-[var(--fg)] flex flex-col overflow-hidden select-none">
       {/* ── TOP PORTFOLIO BAR ────────────────────────────────────────── */}
       <header className="shrink-0 bg-[var(--bg)]/95 border-b border-[var(--border)] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 backdrop-blur-md z-50">
         <div className="flex items-center gap-3 min-w-0">
@@ -202,16 +306,8 @@ export function BookCaseStudy({
 
         {/* Desktop Right Controls (Restored inline on md+) */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white shadow-sm transition-colors shrink-0"
-            >
-              <span>{liveLabel}</span>
-              <ExternalLink size={13} />
-            </a>
+          {renderLiveButton(
+            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white shadow-sm transition-colors shrink-0'
           )}
 
           <button
@@ -237,8 +333,12 @@ export function BookCaseStudy({
           </div>
         </div>
 
-        {/* Mobile Right Controls: 3-Dot Options Menu (< md only) */}
-        <div className="md:hidden relative flex items-center shrink-0" ref={menuRef}>
+        {/* Mobile Right Controls: View Button in Header + 3-Dot Options Menu (< md only) */}
+        <div className="md:hidden relative flex items-center gap-2 shrink-0" ref={menuRef}>
+          {renderLiveButton(
+            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white shadow-sm transition-colors shrink-0'
+          )}
+
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
@@ -314,20 +414,6 @@ export function BookCaseStudy({
                     {soundEnabled ? 'ON' : 'OFF'}
                   </span>
                 </button>
-
-                {/* Mobile View Website shortcut */}
-                {liveUrl && (
-                  <a
-                    href={liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="w-full px-2.5 py-2 rounded-lg bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white flex items-center justify-between text-xs font-semibold transition-colors"
-                  >
-                    <span>{liveLabel}</span>
-                    <ExternalLink size={13} />
-                  </a>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -335,7 +421,11 @@ export function BookCaseStudy({
       </header>
 
       {/* Compact Chapter Stepper for < 2xl screens */}
-      <div className="2xl:hidden shrink-0 px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto bg-[var(--bg-subtle)] border-b md:border-b-0 border-[var(--border)]">
+      <div
+        ref={stepperScrollRef}
+        onWheel={handleStepperWheel}
+        className="2xl:hidden shrink-0 w-full min-w-0 px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto touch-pan-x overscroll-x-contain bg-[var(--bg-subtle)] border-b md:border-b-0 border-[var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {slides.map((sl, idx) => {
           const isActive = idx === currentIndex
           return (
@@ -363,11 +453,11 @@ export function BookCaseStudy({
       {/* ── UNIFIED WHOLE-PAGE 3D BOOK STAGE ─────────────────────────── */}
       <main
         className="flex-1 min-h-0 w-full flex items-center justify-center p-0 md:p-4 lg:p-6 overflow-hidden"
-        style={{ perspective: '2200px' }}
+        style={isMobile ? undefined : { perspective: '2200px' }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="relative w-full h-full max-w-6xl flex">
+        <div className="relative w-full h-full max-w-6xl flex min-w-0">
           {/* Subtle Stacked Book Pages Edge on Right */}
           <div
             aria-hidden
@@ -378,65 +468,81 @@ export function BookCaseStudy({
             className="hidden md:block absolute right-[-9px] top-5 bottom-5 w-2 rounded-r-xl bg-[var(--bg-subtle)] border border-l-0 border-[var(--border)] pointer-events-none opacity-80"
           />
 
-          {/* Single Unified 3D Page Canvas (Slides like Carousel on Mobile) */}
-          <AnimatePresence mode="wait" custom={direction}>
-            <motion.article
-              key={activeSlide.id}
-              custom={direction}
-              drag={isMobile ? 'x' : false}
-              dragDirectionLock
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.22}
-              onDragEnd={handleCarouselDragEnd}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : isMobile
-                    ? { opacity: 0, x: direction === 1 ? 70 : -70, rotateY: direction === 1 ? 12 : -12 }
+          {/* Mobile: Native Horizontal Scroll-Snap Carousel | Desktop/Tablet: 3D Book Page Flip */}
+          {isMobile ? (
+            <div
+              ref={mobileCarouselRef}
+              onScroll={handleMobileCarouselScroll}
+              className="w-full min-w-0 h-full flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+            >
+              {slides.map((sl, idx) => (
+                <article
+                  key={sl.id}
+                  aria-hidden={idx !== currentIndex}
+                  className="w-full h-full shrink-0 snap-center snap-always bg-[var(--bg)] flex flex-col overflow-hidden"
+                >
+                  <div
+                    ref={(el) => {
+                      mobileSlideScrollRefs.current[idx] = el
+                    }}
+                    className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain p-4 pb-10"
+                  >
+                    <div className="max-w-5xl mx-auto">{sl.content}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.article
+                key={activeSlide.id}
+                custom={direction}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
                     : direction === 1
                       ? { opacity: 0, rotateY: 28, x: 40, scale: 0.98 }
                       : { opacity: 0, rotateY: -75, x: -30, scale: 0.98 }
-              }
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, rotateY: 0, x: 0, scale: 1 }
-              }
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : isMobile
-                    ? { opacity: 0, x: direction === 1 ? -70 : 70, rotateY: direction === 1 ? -12 : 12 }
+                }
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, rotateY: 0, x: 0, scale: 1 }
+                }
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
                     : direction === 1
                       ? { opacity: 0, rotateY: -82, x: -24, scale: 0.97 }
                       : { opacity: 0, rotateY: 28, x: 40, scale: 0.97 }
-              }
-              transition={{
-                duration: isMobile ? 0.34 : 0.45,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              style={{
-                transformOrigin: isMobile ? 'center center' : 'left center',
-                transformStyle: 'preserve-3d',
-                touchAction: 'pan-y',
-              }}
-              className="relative w-full h-full rounded-none md:rounded-[24px] bg-[var(--bg)] border-0 md:border border-[var(--border)] md:shadow-[var(--shadow-elevated)] overflow-hidden flex flex-col"
-            >
-              {/* Subtle Book Spine Binding Shadow on Left Edge */}
-              <div
-                aria-hidden
-                className="hidden md:block absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-black/[0.05] via-black/[0.015] to-transparent pointer-events-none z-20"
-              />
-
-              {/* Scrollable Single Whole Page Content */}
-              <div
-                ref={pageScrollRef}
-                className="relative z-10 flex-1 min-h-0 overflow-y-auto p-4 pb-8 md:p-8 lg:p-10"
+                }
+                transition={{
+                  duration: 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  transformOrigin: 'left center',
+                  transformStyle: 'preserve-3d',
+                }}
+                className="relative w-full h-full rounded-none md:rounded-[24px] bg-[var(--bg)] border-0 md:border border-[var(--border)] md:shadow-[var(--shadow-elevated)] overflow-hidden flex flex-col"
               >
-                <div className="max-w-5xl mx-auto">{activeSlide.content}</div>
-              </div>
-            </motion.article>
-          </AnimatePresence>
+                {/* Subtle Book Spine Binding Shadow on Left Edge */}
+                <div
+                  aria-hidden
+                  className="hidden md:block absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-black/[0.05] via-black/[0.015] to-transparent pointer-events-none z-20"
+                />
+
+                {/* Scrollable Single Whole Page Content */}
+                <div
+                  ref={pageScrollRef}
+                  className="relative z-10 flex-1 min-h-0 overflow-y-auto p-4 pb-8 md:p-8 lg:p-10"
+                >
+                  <div className="max-w-5xl mx-auto">{activeSlide.content}</div>
+                </div>
+              </motion.article>
+            </AnimatePresence>
+          )}
         </div>
       </main>
 

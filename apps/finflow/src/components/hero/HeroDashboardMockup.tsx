@@ -178,11 +178,11 @@ export const HeroDashboardMockup: React.FC = () => {
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-5 flex flex-col justify-between bg-[#0E120F]">
+        <main className="flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between bg-[#0E120F]">
           
           {/* Top Horizontal Tabs & Profile */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#1E2620]">
-            <div className="flex items-center gap-1 overflow-x-auto py-1 scrollbar-none text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#1E2620] min-w-0">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full min-w-0 touch-pan-x py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs">
               {topTabs.map((tab) => {
                 const isActive = activeTab === tab;
                 return (

@@ -291,7 +291,7 @@ export const finflowBookSlides: BookSlide[] = [
             Built for glare-free contrast and scannable rupee figures.
           </h2>
           <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-            A disciplined dark-canvas token system defined in <code className="font-mono text-xs">apps/finflow/src/index.css</code> keeps dense financial telemetry readable without visual fatigue.
+            A disciplined dark-canvas token system defined in <code className="font-mono text-xs break-all">apps/finflow/src/index.css</code> keeps dense financial telemetry readable without visual fatigue.
           </p>
         </div>
 

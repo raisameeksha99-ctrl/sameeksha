@@ -167,10 +167,10 @@ export const CashFlowDashboard: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-[#1C241E]">
             
             {/* Time Range Selector */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#141A15] border border-[#222B24] w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#141A15] border border-[#222B24] w-fit max-w-full overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => handleRangeChange('weekly')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
                   timeRange === 'weekly'
                     ? 'bg-[#A1E705] text-[#0A0D0B] font-bold shadow-[0_0_15px_rgba(161,231,5,0.3)]'
                     : 'text-[#9EA69F] hover:text-[#F8FAF7] hover:bg-[#18201A]'
@@ -180,7 +180,7 @@ export const CashFlowDashboard: React.FC = () => {
               </button>
               <button
                 onClick={() => handleRangeChange('monthly')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
                   timeRange === 'monthly'
                     ? 'bg-[#A1E705] text-[#0A0D0B] font-bold shadow-[0_0_15px_rgba(161,231,5,0.3)]'
                     : 'text-[#9EA69F] hover:text-[#F8FAF7] hover:bg-[#18201A]'
@@ -190,7 +190,7 @@ export const CashFlowDashboard: React.FC = () => {
               </button>
               <button
                 onClick={() => handleRangeChange('forecast')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
                   timeRange === 'forecast'
                     ? 'bg-[#A1E705] text-[#0A0D0B] font-bold shadow-[0_0_15px_rgba(161,231,5,0.3)]'
                     : 'text-[#9EA69F] hover:text-[#F8FAF7] hover:bg-[#18201A]'
@@ -255,7 +255,7 @@ export const CashFlowDashboard: React.FC = () => {
           <div className="relative p-5 sm:p-6 rounded-xl bg-[#141A15] border border-[#222B24]">
             
             {/* Chart Legend */}
-            <div className="flex items-center justify-between mb-4 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-mono">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#A1E705]" />

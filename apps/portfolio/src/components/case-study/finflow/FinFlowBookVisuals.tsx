@@ -432,14 +432,14 @@ export function InteractiveSolutionStage() {
           <Sparkles size={14} />
           Interactive Final Solution — test screens inside the laptop mockup
         </span>
-        <div className="inline-flex p-1 rounded-xl bg-[var(--bg-muted)] border border-[var(--border)] text-xs font-medium">
+        <div className="inline-flex max-w-full overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 rounded-xl bg-[var(--bg-muted)] border border-[var(--border)] text-xs font-medium">
           <button
             type="button"
             onClick={() => setModuleTab('cockpit')}
             className={
               moduleTab === 'cockpit'
-                ? 'px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
-                : 'px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
+                ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
+                : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
             }
           >
             Hero Cockpit
@@ -449,8 +449,8 @@ export function InteractiveSolutionStage() {
             onClick={() => setModuleTab('cashflow')}
             className={
               moduleTab === 'cashflow'
-                ? 'px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
-                : 'px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
+                ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
+                : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
             }
           >
             Cash Flow Forecast
@@ -460,8 +460,8 @@ export function InteractiveSolutionStage() {
             onClick={() => setModuleTab('screens')}
             className={
               moduleTab === 'screens'
-                ? 'px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
-                : 'px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
+                ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-[var(--color-brand-500)] text-white font-semibold shadow-sm cursor-pointer'
+                : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer'
             }
           >
             Bento &amp; Onboarding
@@ -478,7 +478,7 @@ export function InteractiveSolutionStage() {
               : 'finflow.in/#features — Bento & Conversion Screens'
         }
       >
-        <div className="finflow-embed overflow-y-auto max-h-[370px] sm:max-h-[420px] p-3 sm:p-5">
+        <div className="finflow-embed overflow-y-auto overflow-x-auto max-h-[370px] sm:max-h-[420px] p-3 sm:p-5">
           {moduleTab === 'cockpit' && <HeroDashboardMockup />}
           {moduleTab === 'cashflow' && (
             <div className="-my-14">
