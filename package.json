@@ -8,8 +8,10 @@
   "scripts": {
     "dev": "npm run dev --workspace=my-portfolio",
     "dev:finflow": "npm run dev --workspace=finflow",
+    "dev:job": "npm run dev --workspace=job",
     "build": "npm run build --workspace=my-portfolio",
     "build:finflow": "npm run build --workspace=finflow",
+    "build:job": "npm run build --workspace=job",
     "lint": "npm run lint --workspace=my-portfolio",
     "preview": "npm run preview --workspace=my-portfolio",
     "dev:all": "npm run dev --workspaces --if-present",
