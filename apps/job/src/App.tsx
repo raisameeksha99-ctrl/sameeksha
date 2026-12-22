@@ -1,8 +1,16 @@
+import { useState } from 'react'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { useAuth } from '@/contexts/auth-context'
+import { getModuleById, type ModuleId } from '@/lib/modules'
 import { AuthCard } from '@/components/auth/AuthCard'
+import { AppShell } from '@/components/layout/AppShell'
+import { ModulePlaceholder } from '@/components/layout/ModulePlaceholder'
+import { ApplicationsPage } from '@/components/applications/ApplicationsPage'
+import { InboxPage } from '@/components/inbox/InboxPage'
+import { JobDiscoveryPage } from '@/components/jobs/JobDiscoveryPage'
+import { CandidateProfilePage } from '@/components/profile/CandidateProfilePage'
+import { ResumeStudioPage } from '@/components/resume-studio/ResumeStudioPage'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -13,6 +21,9 @@ import {
 
 function JobWorkspace() {
   const { user, loading, configured, signOut } = useAuth()
+  const [activeModule, setActiveModule] = useState<ModuleId>('profile')
+  const [studioJobId, setStudioJobId] = useState<string | null>(null)
+  const [applicationJobId, setApplicationJobId] = useState<string | null>(null)
 
   if (loading) {
     return (
@@ -38,8 +49,8 @@ function JobWorkspace() {
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             <p>
               Copy <code className="text-foreground">apps/job/.env.example</code> to{' '}
-              <code className="text-foreground">apps/job/.env.local</code> and add your
-              Supabase project URL and anon key to enable sign-in and database access.
+              <code className="text-foreground">apps/job/.env</code> and add your Supabase
+              project URL and publishable key to enable sign-in and database access.
             </p>
           </CardContent>
         </Card>
@@ -56,26 +67,58 @@ function JobWorkspace() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 p-6">
-      <header className="flex items-center justify-between border-b border-border pb-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Job — AI Career Assistant</h1>
-          <p className="text-sm text-muted-foreground">Signed in as {user.email}</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => void signOut()}>
-          Sign out
-        </Button>
-      </header>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Workspace Ready</CardTitle>
-          <CardDescription>
-            Authenticated session active with RLS-isolated tables and private resume storage.
-          </CardDescription>
-        </CardHeader>
-      </Card>
-    </main>
+    <AppShell
+      activeModule={activeModule}
+      onSelectModule={setActiveModule}
+      userEmail={user.email}
+      onSignOut={() => void signOut()}
+    >
+      {activeModule === 'profile' ? (
+        <CandidateProfilePage key={user.id} userId={user.id} userEmail={user.email ?? ''} />
+      ) : activeModule === 'jobs' ? (
+        <JobDiscoveryPage
+          key={user.id}
+          userId={user.id}
+          userEmail={user.email ?? ''}
+          onTailorJob={(job) => {
+            setStudioJobId(job.id)
+            setActiveModule('resume-studio')
+          }}
+        />
+      ) : activeModule === 'resume-studio' ? (
+        <ResumeStudioPage
+          key={`${user.id}-${studioJobId ?? 'default'}`}
+          userId={user.id}
+          userEmail={user.email ?? ''}
+          initialJobId={studioJobId}
+          onGoToProfile={() => setActiveModule('profile')}
+          onGoToJobs={() => setActiveModule('jobs')}
+          onPrepareApplication={(jobId) => {
+            setApplicationJobId(jobId)
+            setActiveModule('applications')
+          }}
+        />
+      ) : activeModule === 'applications' ? (
+        <ApplicationsPage
+          key={`${user.id}-${applicationJobId ?? 'default'}`}
+          userId={user.id}
+          userEmail={user.email ?? ''}
+          initialJobId={applicationJobId}
+          onGoToJobs={() => setActiveModule('jobs')}
+          onGoToStudio={(jobId) => {
+            setStudioJobId(jobId)
+            setActiveModule('resume-studio')
+          }}
+        />
+      ) : activeModule === 'inbox' ? (
+        <InboxPage key={user.id} userId={user.id} />
+      ) : (
+        <ModulePlaceholder
+          module={getModuleById(activeModule)}
+          onGoToProfile={() => setActiveModule('profile')}
+        />
+      )}
+    </AppShell>
   )
 }
 

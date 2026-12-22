@@ -31,3 +31,9 @@ enable_confirmations = false
 [storage]
 enabled = true
 file_size_limit = "10MiB"
+
+[functions.gmail-callback]
+verify_jwt = false
+
+[functions.fetch-job-url]
+verify_jwt = false

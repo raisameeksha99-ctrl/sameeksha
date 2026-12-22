@@ -9,10 +9,17 @@ const supabaseAnonKey =
     import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   )?.trim() ?? ''
 
+const googleClientId =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID || import.meta.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID)?.trim() ??
+  ''
+
 export const env = {
   supabaseUrl,
   supabaseAnonKey,
+  googleClientId,
 } as const
+
+export const isGoogleOAuthConfigured = Boolean(env.googleClientId)
 
 export const isSupabaseConfigured =
   Boolean(env.supabaseUrl) &&

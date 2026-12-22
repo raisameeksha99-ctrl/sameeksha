@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly NEXT_PUBLIC_SUPABASE_URL?: string
   readonly NEXT_PUBLIC_SUPABASE_ANON_KEY?: string
   readonly NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string
+  readonly VITE_GOOGLE_CLIENT_ID?: string
+  readonly NEXT_PUBLIC_GOOGLE_CLIENT_ID?: string
 }
 
 interface ImportMeta {
