@@ -1,6 +1,11 @@
 import type { ApplicationEventRow, ApplicationRow } from '@/lib/application-copilot'
 import { env } from '@/lib/env'
 import {
+  GMAIL_SCOPES,
+  encodeGmailRawMessage,
+  extractEmailAddress,
+} from '@/lib/gmail-mime'
+import {
   classifyApplicationEmail,
   matchEmailToApplication,
   shouldAdvanceApplicationStatus,
@@ -12,11 +17,10 @@ import {
 import type { JobRow } from '@/lib/job-matching'
 import { requireSupabaseClient } from '@/lib/supabase'
 
-const GMAIL_READONLY_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
-
 interface GoogleTokenClientResponse {
   access_token?: string
   expires_in?: number
+  scope?: string
   error?: string
   error_description?: string
 }
@@ -64,11 +68,12 @@ function loadGoogleIdentityScript(): Promise<void> {
   })
 }
 
-/** Requests an authorized read-only Gmail OAuth access token via Google Identity Services. */
-export async function authorizeGmailReadOnly(): Promise<{
+/** Requests authorized Gmail OAuth access (read + send) via Google Identity Services. */
+export async function authorizeGmailAccess(): Promise<{
   accessToken: string
   expiresAt: string
   accountEmail: string | null
+  scopes: string[]
 }> {
   if (!env.googleClientId) {
     throw new Error(
@@ -82,27 +87,33 @@ export async function authorizeGmailReadOnly(): Promise<{
     throw new Error('Google Identity Services OAuth client unavailable.')
   }
 
-  const tokenResult = await new Promise<{ accessToken: string; expiresIn: number }>(
-    (resolve, reject) => {
-      const client = oauth2.initTokenClient({
-        client_id: env.googleClientId,
-        scope: GMAIL_READONLY_SCOPE,
-        callback: (res) => {
-          if (res.error || !res.access_token) {
-            reject(
-              new Error(res.error_description || res.error || 'Gmail authorization cancelled')
-            )
-            return
-          }
-          resolve({
-            accessToken: res.access_token,
-            expiresIn: res.expires_in ?? 3600,
-          })
-        },
-      })
-      client.requestAccessToken({ prompt: 'consent' })
-    }
-  )
+  const tokenResult = await new Promise<{
+    accessToken: string
+    expiresIn: number
+    scopes: string[]
+  }>((resolve, reject) => {
+    const client = oauth2.initTokenClient({
+      client_id: env.googleClientId,
+      scope: GMAIL_SCOPES.join(' '),
+      callback: (res) => {
+        if (res.error || !res.access_token) {
+          reject(
+            new Error(res.error_description || res.error || 'Gmail authorization cancelled')
+          )
+          return
+        }
+        const grantedScopes = res.scope
+          ? res.scope.split(/\s+/).filter(Boolean)
+          : [...GMAIL_SCOPES]
+        resolve({
+          accessToken: res.access_token,
+          expiresIn: res.expires_in ?? 3600,
+          scopes: grantedScopes,
+        })
+      },
+    })
+    client.requestAccessToken({ prompt: 'consent' })
+  })
 
   let accountEmail: string | null = null
   try {
@@ -125,8 +136,11 @@ export async function authorizeGmailReadOnly(): Promise<{
     accessToken: tokenResult.accessToken,
     expiresAt,
     accountEmail,
+    scopes: tokenResult.scopes,
   }
 }
+
+export const authorizeGmailReadOnly = authorizeGmailAccess
 
 /** Lists all synced/imported email communications ordered newest first. */
 export async function fetchEmailMessages(userId: string): Promise<EmailMessageRow[]> {
@@ -178,6 +192,7 @@ export async function saveGmailConnectionMetadata(params: {
   userId: string
   accountEmail: string | null
   expiresAt: string
+  scopes?: string[]
 }): Promise<OAuthConnectionRow> {
   const supabase = requireSupabaseClient()
   const { data, error } = await supabase
@@ -187,7 +202,7 @@ export async function saveGmailConnectionMetadata(params: {
         user_id: params.userId,
         provider: 'gmail',
         account_email: params.accountEmail,
-        scopes: [GMAIL_READONLY_SCOPE],
+        scopes: params.scopes && params.scopes.length > 0 ? params.scopes : [...GMAIL_SCOPES],
         status: 'connected',
         expires_at: params.expiresAt,
       },
@@ -301,7 +316,7 @@ export async function syncGmailWithAccessToken(params: {
   jobsById: Map<string, JobRow>
 }): Promise<{ syncedCount: number; statusUpdatesCount: number }> {
   const query = encodeURIComponent(
-    '(application OR interview OR assessment OR applied OR recruiter OR hiring) newer_than:60d'
+    '(application OR interview OR assessment OR applied OR recruiter OR hiring) newer_than:60d -in:sent'
   )
   const listRes = await fetch(
     `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=25`,
@@ -428,6 +443,92 @@ export async function linkEmailToApplication(params: {
   }
 
   return { email: updatedEmail, updatedApplication }
+}
+
+/** Sends an email through Gmail API using an authorized OAuth token and logs it. */
+export async function sendGmailMessage(params: {
+  userId: string
+  accessToken: string
+  to: string
+  subject: string
+  body: string
+  fromEmail?: string | null
+  application?: ApplicationRow | null
+}): Promise<{ messageId: string; emailRecord: EmailMessageRow }> {
+  const raw = encodeGmailRawMessage({
+    to: params.to,
+    subject: params.subject,
+    body: params.body,
+    from: params.fromEmail ?? undefined,
+  })
+
+  const sendRes = await fetch(
+    'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ raw }),
+    }
+  )
+
+  const sendJson = (await sendRes.json().catch(() => ({}))) as {
+    id?: string
+    error?: { message?: string; code?: number }
+  }
+
+  if (!sendRes.ok) {
+    if (sendRes.status === 401 || sendRes.status === 403) {
+      throw new Error(
+        sendJson.error?.message ||
+          'Gmail send permission missing or expired. Re-authorize Gmail (Read & Send) and try again.'
+      )
+    }
+    throw new Error(sendJson.error?.message || `Gmail send failed (${sendRes.status})`)
+  }
+
+  const recipientEmail = extractEmailAddress(params.to) || params.to.trim()
+  const messageId = sendJson.id || `sent-${Date.now()}`
+  const supabase = requireSupabaseClient()
+
+  const { data: emailRecord, error } = await supabase
+    .from('email_messages')
+    .upsert(
+      {
+        user_id: params.userId,
+        application_id: params.application?.id ?? null,
+        provider_message_id: messageId,
+        sender: `Sent to ${recipientEmail}`,
+        subject: params.subject.trim(),
+        snippet: params.body.trim().slice(0, 300),
+        classification: 'other',
+        received_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,provider_message_id' }
+    )
+    .select('*')
+    .single()
+
+  if (error) throw error
+
+  if (params.application) {
+    await supabase.from('application_events').insert({
+      user_id: params.userId,
+      application_id: params.application.id,
+      event_type: 'email_sent',
+      source: 'candidate',
+      summary: `Sent email to ${recipientEmail} ("${params.subject.trim()}").`,
+      metadata: {
+        emailId: emailRecord.id,
+        gmailMessageId: messageId,
+        to: recipientEmail,
+      },
+    })
+  }
+
+  return { messageId, emailRecord }
 }
 
 /** Deletes an imported email record. */

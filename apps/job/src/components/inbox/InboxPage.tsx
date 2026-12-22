@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Clock,
+  ExternalLink,
   Inbox as InboxIcon,
   Link2,
   Mail,
   Plus,
   RefreshCw,
+  Reply,
+  Send,
+  Sparkles,
   Trash2,
   Unplug,
 } from 'lucide-react'
@@ -13,7 +17,18 @@ import type { ApplicationEventRow, ApplicationRow } from '@/lib/application-copi
 import { fetchApplications } from '@/lib/applications'
 import { isGoogleOAuthConfigured } from '@/lib/env'
 import {
-  authorizeGmailReadOnly,
+  GMAIL_SEND_SCOPE,
+  buildApplicationEmailDraft,
+  buildMailtoHref,
+  extractEmailAddress,
+  formatReplySubject,
+} from '@/lib/gmail-mime'
+import { fetchCandidateProfile } from '@/lib/profile'
+import type { TailoredResumeRow } from '@/lib/resume-tailor'
+import { fetchTailoredResumes } from '@/lib/tailored-resumes'
+import type { CandidateProfileForm } from '@/types/profile.types'
+import {
+  authorizeGmailAccess,
   deleteEmailMessage,
   disconnectGmailConnection,
   fetchEmailMessages,
@@ -22,6 +37,7 @@ import {
   ingestApplicationEmail,
   linkEmailToApplication,
   saveGmailConnectionMetadata,
+  sendGmailMessage,
   syncGmailWithAccessToken,
 } from '@/lib/inbox'
 import type {
@@ -73,13 +89,21 @@ export function InboxPage({ userId }: InboxPageProps) {
   const [messages, setMessages] = useState<EmailMessageRow[]>([])
   const [applications, setApplications] = useState<ApplicationRow[]>([])
   const [jobs, setJobs] = useState<JobRow[]>([])
+  const [tailoredResumes, setTailoredResumes] = useState<TailoredResumeRow[]>([])
+  const [profile, setProfile] = useState<CandidateProfileForm | null>(null)
   const [events, setEvents] = useState<ApplicationEventRow[]>([])
   const [gmailConn, setGmailConn] = useState<OAuthConnectionRow | null>(null)
   const [oauthToken, setOauthToken] = useState<string | null>(null)
+  const [grantedScopes, setGrantedScopes] = useState<string[]>([])
 
   const [activeTab, setActiveTab] = useState<InboxTab>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [showImportForm, setShowImportForm] = useState(false)
+  const [showComposeForm, setShowComposeForm] = useState(false)
+  const [composeTo, setComposeTo] = useState('')
+  const [composeSubject, setComposeSubject] = useState('')
+  const [composeBody, setComposeBody] = useState('')
+  const [composeApplicationId, setComposeApplicationId] = useState('')
   const [sender, setSender] = useState('')
   const [subject, setSubject] = useState('')
   const [snippet, setSnippet] = useState('')
@@ -99,18 +123,34 @@ export function InboxPage({ userId }: InboxPageProps) {
     [applications]
   )
 
+  const tailoredById = useMemo(
+    () => new Map(tailoredResumes.map((tr) => [tr.id, tr])),
+    [tailoredResumes]
+  )
+
   const reloadAll = useCallback(async () => {
-    const [loadedMessages, loadedApps, loadedJobs, loadedEvents, loadedConn] =
-      await Promise.all([
-        fetchEmailMessages(userId),
-        fetchApplications(userId),
-        fetchUserJobs(userId),
-        fetchUnifiedTimelineEvents(userId),
-        fetchGmailConnection(userId),
-      ])
+    const [
+      loadedMessages,
+      loadedApps,
+      loadedJobs,
+      loadedResumes,
+      loadedProfile,
+      loadedEvents,
+      loadedConn,
+    ] = await Promise.all([
+      fetchEmailMessages(userId),
+      fetchApplications(userId),
+      fetchUserJobs(userId),
+      fetchTailoredResumes(userId),
+      fetchCandidateProfile(userId, ''),
+      fetchUnifiedTimelineEvents(userId),
+      fetchGmailConnection(userId),
+    ])
     setMessages(loadedMessages)
     setApplications(loadedApps)
     setJobs(loadedJobs)
+    setTailoredResumes(loadedResumes)
+    setProfile(loadedProfile)
     setEvents(loadedEvents)
     setGmailConn(loadedConn)
   }, [userId])
@@ -121,17 +161,31 @@ export function InboxPage({ userId }: InboxPageProps) {
       fetchEmailMessages(userId),
       fetchApplications(userId),
       fetchUserJobs(userId),
+      fetchTailoredResumes(userId),
+      fetchCandidateProfile(userId, ''),
       fetchUnifiedTimelineEvents(userId),
       fetchGmailConnection(userId),
     ])
-      .then(([loadedMessages, loadedApps, loadedJobs, loadedEvents, loadedConn]) => {
-        if (!active) return
-        setMessages(loadedMessages)
-        setApplications(loadedApps)
-        setJobs(loadedJobs)
-        setEvents(loadedEvents)
-        setGmailConn(loadedConn)
-      })
+      .then(
+        ([
+          loadedMessages,
+          loadedApps,
+          loadedJobs,
+          loadedResumes,
+          loadedProfile,
+          loadedEvents,
+          loadedConn,
+        ]) => {
+          if (!active) return
+          setMessages(loadedMessages)
+          setApplications(loadedApps)
+          setJobs(loadedJobs)
+          setTailoredResumes(loadedResumes)
+          setProfile(loadedProfile)
+          setEvents(loadedEvents)
+          setGmailConn(loadedConn)
+        }
+      )
       .catch((err) => {
         if (!active) return
         setNotice({
@@ -147,26 +201,35 @@ export function InboxPage({ userId }: InboxPageProps) {
     }
   }, [userId])
 
+  async function ensureGmailSession(requireSend = false): Promise<{
+    accessToken: string
+    accountEmail: string | null
+  }> {
+    const hasSend = grantedScopes.includes(GMAIL_SEND_SCOPE)
+    if (oauthToken && (!requireSend || hasSend)) {
+      return { accessToken: oauthToken, accountEmail: gmailConn?.account_email ?? null }
+    }
+    const auth = await authorizeGmailAccess()
+    setOauthToken(auth.accessToken)
+    setGrantedScopes(auth.scopes)
+    const conn = await saveGmailConnectionMetadata({
+      userId,
+      accountEmail: auth.accountEmail,
+      expiresAt: auth.expiresAt,
+      scopes: auth.scopes,
+    })
+    setGmailConn(conn)
+    return { accessToken: auth.accessToken, accountEmail: auth.accountEmail }
+  }
+
   async function handleConnectAndSyncGmail() {
     setBusy(true)
     setNotice(null)
     try {
-      let token = oauthToken
-      if (!token) {
-        const auth = await authorizeGmailReadOnly()
-        token = auth.accessToken
-        setOauthToken(token)
-        const conn = await saveGmailConnectionMetadata({
-          userId,
-          accountEmail: auth.accountEmail,
-          expiresAt: auth.expiresAt,
-        })
-        setGmailConn(conn)
-      }
-
+      const session = await ensureGmailSession(false)
       const syncResult = await syncGmailWithAccessToken({
         userId,
-        accessToken: token,
+        accessToken: session.accessToken,
         applications,
         jobsById,
       })
@@ -186,12 +249,98 @@ export function InboxPage({ userId }: InboxPageProps) {
     }
   }
 
+  async function handleSendEmail(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setNotice(null)
+    try {
+      const session = await ensureGmailSession(true)
+      const linkedApp = composeApplicationId
+        ? appsById.get(composeApplicationId) ?? null
+        : null
+      await sendGmailMessage({
+        userId,
+        accessToken: session.accessToken,
+        to: composeTo,
+        subject: composeSubject,
+        body: composeBody,
+        fromEmail: session.accountEmail,
+        application: linkedApp,
+      })
+      await reloadAll()
+      setNotice({
+        kind: 'ok',
+        text: `Email sent to ${extractEmailAddress(composeTo) || composeTo.trim()} via Gmail.`,
+      })
+      setComposeTo('')
+      setComposeSubject('')
+      setComposeBody('')
+      setComposeApplicationId('')
+      setShowComposeForm(false)
+    } catch (err) {
+      if (err instanceof Error && /permission|expired/i.test(err.message)) {
+        setOauthToken(null)
+        setGrantedScopes([])
+      }
+      setNotice({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Failed to send email via Gmail',
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function handlePrefillFromApplication(targetAppId: string) {
+    const app = targetAppId
+      ? appsById.get(targetAppId)
+      : applications[0]
+    if (!app) {
+      setNotice({
+        kind: 'err',
+        text: 'No prepared or submitted applications found to draft an email from.',
+      })
+      return
+    }
+    const job = jobsById.get(app.job_id)
+    const tailored = app.tailored_resume_id
+      ? tailoredById.get(app.tailored_resume_id)
+      : tailoredResumes.find((tr) => tr.job_id === app.job_id)
+
+    const draft = buildApplicationEmailDraft({
+      candidateName: profile?.fullName || 'Candidate',
+      candidateEmail: profile?.email || '',
+      candidatePhone: profile?.phone,
+      candidateLocation: profile?.location,
+      headline: profile?.headline,
+      jobTitle: job?.title || 'Role Application',
+      company: job?.company || 'Hiring Team',
+      coverLetter: tailored?.cover_letter,
+      topSkills: profile?.skills,
+    })
+
+    setComposeApplicationId(app.id)
+    setComposeSubject(draft.subject)
+    setComposeBody(draft.body)
+  }
+
+  function handleOpenReply(msg: EmailMessageRow) {
+    const replyAddr = extractEmailAddress(msg.sender)
+    setComposeTo(replyAddr)
+    setComposeSubject(formatReplySubject(msg.subject))
+    setComposeApplicationId(msg.application_id ?? '')
+    setComposeBody('')
+    setShowImportForm(false)
+    setShowComposeForm(true)
+  }
+
   async function handleDisconnectGmail() {
     setBusy(true)
     setNotice(null)
     try {
       await disconnectGmailConnection(userId)
       setOauthToken(null)
+      setGrantedScopes([])
       setGmailConn((prev) => (prev ? { ...prev, status: 'revoked' } : prev))
       setNotice({ kind: 'ok', text: 'Gmail connection disconnected.' })
     } catch (err) {
@@ -387,8 +536,9 @@ export function InboxPage({ userId }: InboxPageProps) {
               <span>Gmail OAuth &amp; Recruiter Inbox</span>
             </CardTitle>
             <CardDescription>
-              Connect Gmail with read-only OAuth to detect confirmations, assessments,
-              interviews, and rejections, or log recruiter emails directly.
+              Connect Gmail with OAuth (`gmail.readonly` + `gmail.send`) to sync
+              confirmations, interviews, and rejections, send replies or outreach emails,
+              or log recruiter emails directly.
             </CardDescription>
           </div>
           <Badge variant={gmailConnected ? 'default' : 'outline'}>
@@ -415,6 +565,20 @@ export function InboxPage({ userId }: InboxPageProps) {
               </span>
             </Button>
 
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setShowImportForm(false)
+                setShowComposeForm((prev) => !prev)
+              }}
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>Compose / Send Email</span>
+            </Button>
+
             {gmailConnected && (
               <Button
                 type="button"
@@ -432,7 +596,10 @@ export function InboxPage({ userId }: InboxPageProps) {
               type="button"
               variant="secondary"
               size="sm"
-              onClick={() => setShowImportForm((prev) => !prev)}
+              onClick={() => {
+                setShowComposeForm(false)
+                setShowImportForm((prev) => !prev)
+              }}
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Log / Paste Recruiter Email</span>
@@ -450,6 +617,123 @@ export function InboxPage({ userId }: InboxPageProps) {
           )}
         </CardContent>
       </Card>
+
+      {showComposeForm && (
+        <Card className="border-primary/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Send className="h-4 w-4 text-primary" />
+              <span>Compose &amp; Send Email via Gmail</span>
+            </CardTitle>
+            <CardDescription>
+              Review the recipient, subject, and message carefully before sending from your
+              authorized Gmail account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSendEmail} className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="compose-to">To (recipient email)</Label>
+                <Input
+                  id="compose-to"
+                  type="email"
+                  value={composeTo}
+                  onChange={(e) => setComposeTo(e.target.value)}
+                  placeholder="recruiter@company.com"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="compose-app">Link to application (optional)</Label>
+                  {applications.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handlePrefillFromApplication(composeApplicationId)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline cursor-pointer"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>Fill application cover letter</span>
+                    </button>
+                  )}
+                </div>
+                <Select
+                  id="compose-app"
+                  value={composeApplicationId}
+                  onChange={(e) => {
+                    const nextId = e.target.value
+                    setComposeApplicationId(nextId)
+                    if (nextId && !composeSubject.trim() && !composeBody.trim()) {
+                      handlePrefillFromApplication(nextId)
+                    }
+                  }}
+                >
+                  <option value="">None (general outreach)</option>
+                  {applications.map((app) => {
+                    const job = jobsById.get(app.job_id)
+                    return (
+                      <option key={app.id} value={app.id}>
+                        {job ? `${job.title} — ${job.company}` : app.id}
+                      </option>
+                    )
+                  })}
+                </Select>
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="compose-subject">Subject</Label>
+                <Input
+                  id="compose-subject"
+                  value={composeSubject}
+                  onChange={(e) => setComposeSubject(e.target.value)}
+                  placeholder="Follow-up on Product Designer application"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="compose-body">Message</Label>
+                <Textarea
+                  id="compose-body"
+                  rows={5}
+                  value={composeBody}
+                  onChange={(e) => setComposeBody(e.target.value)}
+                  placeholder="Hi team, sharing a quick follow-up regarding my application..."
+                  required
+                />
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowComposeForm(false)}
+                >
+                  Cancel
+                </Button>
+                {composeTo.trim() && (
+                  <a
+                    href={buildMailtoHref({
+                      to: composeTo,
+                      subject: composeSubject,
+                      body: composeBody,
+                    })}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>Open in Mail App</span>
+                  </a>
+                )}
+                <Button type="submit" disabled={busy || !isGoogleOAuthConfigured}>
+                  <Send className="h-4 w-4" />
+                  <span>{busy ? 'Sending...' : 'Send via Gmail'}</span>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
 
       {showImportForm && (
         <Card className="border-primary/30">
@@ -658,6 +942,17 @@ export function InboxPage({ userId }: InboxPageProps) {
                           )
                         })}
                       </Select>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy || !isGoogleOAuthConfigured || msg.sender.startsWith('Sent to ')}
+                        onClick={() => handleOpenReply(msg)}
+                      >
+                        <Reply className="h-3.5 w-3.5" />
+                        <span>Reply</span>
+                      </Button>
 
                       <Button
                         type="button"

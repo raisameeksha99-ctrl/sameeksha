@@ -170,7 +170,10 @@ Deno.serve(async (req: Request) => {
     ).toISOString()
     const scopes = tokenPayload.scope
       ? tokenPayload.scope.split(/\s+/).filter(Boolean)
-      : ['https://www.googleapis.com/auth/gmail.readonly']
+      : [
+          'https://www.googleapis.com/auth/gmail.readonly',
+          'https://www.googleapis.com/auth/gmail.send',
+        ]
 
     const encryptedAccess = await encryptTokenIfConfigured(tokenPayload.access_token)
     const encryptedRefresh = tokenPayload.refresh_token
